@@ -35,7 +35,7 @@ type Env = {
   NOTIFICATIONS_ALLOWED_AUDIENCES: string
   /** Origin every notification path is resolved against, without a trailing slash. */
   SITE_URL: string
-  /** `sub` claim of the VAPID JWT: a `mailto:` or `https:` contact for the push services. */
+  /** `sub` claim of the VAPID JWT: an `https:` contact for the push services (a `mailto:` is allowed, but is an address in a public repository). */
   VAPID_SUBJECT: string
   MAIL_FROM_EMAIL: string
   MAIL_FROM_NAME: string

@@ -168,8 +168,8 @@ const EmailLayout = ({ preview, heading, brandName = company.tradeName, logoSrc,
             <Text style={IDENTITY_LINE}>{`RUT ${company.rut}`}</Text>
             <Text style={IDENTITY_LINE}>{company.addressLine}</Text>
             <Text style={IDENTITY_LINE}>
-              <Link href={`mailto:${company.email}`} style={FOOTER_LINK}>
-                {company.email}
+              <Link href={company.contactUrl} style={FOOTER_LINK}>
+                {company.contactUrl}
               </Link>
             </Text>
             <Text style={{ ...IDENTITY_LINE, margin: '8px 0 0' }}>

@@ -68,9 +68,14 @@ together seven Cloudflare Workers, all living directly in this repo:
   (`/custom-apps/v1/public/maintenances/:token`, `…/approve`, `…/reject`), which the approval page at
   `franciscosolis.cl/mantencion/<token>` (in the front-end repository) reads and answers through.
 
-**Support is plain email, not a Worker.** There used to be an `apps/support` ticket system with a
-help centre; it was retired, and help is now asked for and answered at `soporte@franciscosolis.cl`,
-a Google Group. Nothing in this repository sits on that path — do not reintroduce a ticket Worker,
+**Support is a form and an inbox, not a Worker.** There used to be an `apps/support` ticket system
+with a help centre; it was retired. Help is asked for through the support form on the website, which
+`apps/cms` delivers (`POST /cms/support`) to the support inbox, a Google Group. No inbox address is
+published anywhere — not on a page, not in structured data, not in the footer of an email — and none
+is committed here: `CONTACT_INBOX_EMAIL` and `SUPPORT_INBOX_EMAIL` are secrets of `apps/cms`. The
+contact form (`POST /cms/contact`) is the same machinery for everything that is not support. Both are
+guarded by Turnstile, a per-IP and per-sender rate limit and a honeypot; see `apps/cms/CLAUDE.md`.
+Nothing else in this repository sits on that path — do not reintroduce a ticket Worker,
 a `support` notification category or a `SUPPORT` binding. The one deliberate exception is
 `apps/custom-apps`' **support tickets**, decided by the owner: they belong to the bespoke apps built
 for clients, are opened from inside those apps, and live in that internal panel next to the

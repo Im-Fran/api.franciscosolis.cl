@@ -20,6 +20,18 @@ const EMAIL_LIMITS = {
   maxBodyLength: 200_000,
 } as const
 
+/**
+ * Bounds on the two public forms. They are deliberately tight: a contact message is a paragraph or
+ * two, and the ceilings are what stop the endpoint being a free relay for bulk text.
+ */
+const INBOX_LIMITS = {
+  maxNameLength: 120,
+  maxSubjectLength: 150,
+  maxMessageLength: 5_000,
+  minMessageLength: 10,
+  maxProductLength: 120,
+} as const
+
 /** `public, max-age=` value on published content, the only responses a shared cache may keep. */
 const PUBLIC_CACHE_SECONDS = 60
 
@@ -65,6 +77,7 @@ const TRANSLATION = {
 export {
   CONTENT_STATUS,
   EMAIL_LIMITS,
+  INBOX_LIMITS,
   JWKS_CACHE_TTL,
   PAGINATION,
   PUBLIC_CACHE_SECONDS,

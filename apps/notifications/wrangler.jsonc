@@ -85,7 +85,7 @@
     "SITE_URL": "https://franciscosolis.cl",
     // `sub` of the VAPID JWT (RFC 8292). Push services use it to reach whoever runs the sender when
     // something is wrong, so it has to be an inbox somebody reads.
-    "VAPID_SUBJECT": "mailto:hola@franciscosolis.cl",
+    "VAPID_SUBJECT": "https://franciscosolis.cl",
     "MAIL_FROM_EMAIL": "hola@mail.franciscosolis.cl",
     "MAIL_FROM_NAME": "FranciscoSolis"
   },
@@ -154,7 +154,7 @@
         "AUTH_ISSUER": "https://api-dev.franciscosolis.cl/auth",
         "NOTIFICATIONS_ALLOWED_AUDIENCES": "franciscosolis-web",
         "SITE_URL": "https://dev.franciscosolis.cl",
-        "VAPID_SUBJECT": "mailto:hola@franciscosolis.cl",
+        "VAPID_SUBJECT": "https://dev.franciscosolis.cl",
         "MAIL_FROM_EMAIL": "hola@mail.franciscosolis.cl",
         "MAIL_FROM_NAME": "FranciscoSolis (dev)"
       }

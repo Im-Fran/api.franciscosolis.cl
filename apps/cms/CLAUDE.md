@@ -19,6 +19,8 @@ It owns three things:
 - **Landing page content** — projects, experience, skills, certifications, education, in
   one `content_entries` table discriminated by collection.
 - **Legal pages** — privacy policy, terms and friends, as versioned documents.
+- **Public forms** — `POST /contact` and `POST /support`, the replacement for printing an inbox
+  address on a page; see the notes below.
 - **Outgoing email** — ad-hoc or templated, sent through Cloudflare Email Sending from the
   `mail.franciscosolis.cl` domain.
 
@@ -206,3 +208,16 @@ Worker; the keys themselves arrive over the `AUTH` service binding. Everything e
 - **The CMS client application must exist in the auth database** with the id listed in
   `CMS_ALLOWED_AUDIENCES` — see `apps/auth/migrations/0002_cms_application.sql`. Its
   redirect URIs are placeholders until the CMS front-end has a real URL.
+- **The public forms (`src/routes/inbox.ts`) are the one unauthenticated route here that ends in a
+  real inbox, so four things stand in front of it.** Turnstile, wherever a keypair is configured
+  (`lib/turnstile.ts`, same shape as `apps/auth`'s: no keys means no challenge, and an unreachable
+  Cloudflare is a refusal, never a pass). A rate limit keyed on the client IP *and* on the sender
+  address — the second is what stops one address being used to flood somebody else's inbox through
+  `replyTo`. A honeypot field (`website`) answered with the same success a person gets, so a bot
+  learns nothing. And single-line, bounded name/subject/message. The recipient is never in the
+  request or the response: it is decided by the route (`CONTACT_INBOX_EMAIL` / `SUPPORT_INBOX_EMAIL`)
+  and both are **secrets**, because this repository is public and the point is that no address is.
+  The visitor is `replyTo`, never `from` — Cloudflare only sends as the allowlisted addresses. Every
+  submission goes through `sendEmail`, so it is in `email_messages` (`sent_by` `public:contact-form` /
+  `public:support-form`) delivered or not. Support stays a form to an inbox: do not grow it into
+  tickets (see the root `CLAUDE.md`).
