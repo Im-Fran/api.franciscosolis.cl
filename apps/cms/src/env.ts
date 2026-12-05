@@ -36,6 +36,14 @@ type AiBinding = {
   run(model: string, input: Record<string, unknown>): Promise<unknown>
 }
 
+/**
+ * Workers Rate Limiting binding (`ratelimits` in wrangler.jsonc). Declared locally because the
+ * shipped type is not exported under a stable name across `workers-types` releases.
+ */
+type RateLimiter = {
+  limit(options: { key: string }): Promise<{ success: boolean }>
+}
+
 type Env = {
   /** D1 database `franciscosolis_cms`. */
   DB: D1Database
@@ -43,6 +51,8 @@ type Env = {
   EMAIL: EmailSender
   /** Service binding to the auth Worker. Used for one thing only: reading its published JWKS. */
   AUTH: Fetcher
+  /** Rate limiter for the public forms, keyed by client IP. See `routes/inbox.ts`. */
+  INBOX_LIMITER: RateLimiter
   /** Workers AI. Used for one thing only: drafting a translation of a prose field. */
   AI: AiBinding
 
@@ -60,6 +70,15 @@ type Env = {
   /** Comma-separated addresses an editor may send as. Subset of `allowed_sender_addresses`. */
   MAIL_ALLOWED_SENDERS: string
 
+  /** Where the contact form delivers. A secret: this repository is public and the address must not be in it. */
+  CONTACT_INBOX_EMAIL: string
+  /** Where the support form delivers, apart from the contact inbox on purpose. A secret, for the same reason. */
+  SUPPORT_INBOX_EMAIL: string
+  /** Turnstile site key, the public half. Without it (or the secret) the forms challenge nobody. */
+  TURNSTILE_SITE_KEY?: string
+  /** Turnstile secret key, the half that verifies a token against Cloudflare. Secret. */
+  TURNSTILE_SECRET_KEY?: string
+
   /** Workers AI text model behind the translation drafts. A var so a retired model is a deploy. */
   AI_TEXT_MODEL: string
 }
@@ -75,4 +94,4 @@ type AppEnv = {
   Variables: Variables
 }
 
-export type { AiBinding, AppEnv, EmailAddress, EmailMessage, EmailSender, Env, Variables }
+export type { AiBinding, AppEnv, EmailAddress, EmailMessage, EmailSender, Env, RateLimiter, Variables }

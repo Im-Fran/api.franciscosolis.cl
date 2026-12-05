@@ -91,10 +91,10 @@ pnpm `catalog` so every worker stays on the same Hono/valibot/wrangler versions.
   every sale; and views and downloads counted per product and per release, with a daily series behind
   them. A test payment can never be confused with a real one: `MERCADOPAGO_ENVIRONMENT` decides which
   account takes the money and is stamped on every purchase.
-- **Support is plain email** — there is no ticket system here any more. Help is asked for and
-  answered by writing to `soporte@franciscosolis.cl`, a Google Group; the website's contact section
-  links to it. The custom apps are the one exception: their support tickets, opened from inside a
-  client's app, live in the internal custom-apps panel.
+- **Support is a form, not a ticket system** — there is no ticket Worker here any more. The website's
+  support and contact forms post to `apps/cms`, which delivers them to inboxes whose addresses are
+  secrets and appear nowhere public. The custom apps are the one exception: their support tickets,
+  opened from inside a client's app, live in the internal custom-apps panel.
 - **Notifications** — `apps/notifications` is the bell on the website: an in-site list of what
   happened to an account (a sign-in, an authorization, an avatar decision, a purchase, a refund, a new release of something bought, an answer to a review), **Web Push** to every
   device that subscribed (VAPID, RFC 8291/8292, with an installable PWA on the website), and email —

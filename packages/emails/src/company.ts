@@ -30,10 +30,14 @@ const RUT = '78.473.345-9'
 /** The commercial address, on one line, the same shape the website's footer prints. */
 const ADDRESS_LINE = 'Av. Irarrázaval 2401, Oficina 607, Ñuñoa, Santiago, Chile'
 
-/** Where privacy rights are exercised and legal questions are answered. */
-const CONTACT_EMAIL = 'fsolism@franciscosolis.cl'
-
 const WEBSITE = 'https://franciscosolis.cl'
+
+/**
+ * Where a person writes to the company: the website's contact form, which also answers privacy
+ * requests and legal questions. Deliberately not an address — a mailbox printed in every message
+ * this system sends is a mailbox every scraper that ever sees one of them can write to.
+ */
+const CONTACT_URL = `${WEBSITE}/contact`
 
 /** Shown without the scheme; the footer links it to `WEBSITE`. */
 const WEBSITE_LABEL = 'franciscosolis.cl'
@@ -54,7 +58,7 @@ const company = {
   tradeName: TRADE_NAME,
   rut: RUT,
   addressLine: ADDRESS_LINE,
-  email: CONTACT_EMAIL,
+  contactUrl: CONTACT_URL,
   website: WEBSITE,
   websiteLabel: WEBSITE_LABEL,
   termsUrl: TERMS_URL,
@@ -64,7 +68,7 @@ const company = {
 export {
   ADDRESS_LINE,
   company,
-  CONTACT_EMAIL,
+  CONTACT_URL,
   LEGAL_NAME,
   PRIVACY_URL,
   RUT,

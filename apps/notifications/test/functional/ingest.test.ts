@@ -97,7 +97,7 @@ describe('ingesting an event', () => {
     expect(push.headers.get('Topic')).toBe('account')
     expect(readVapid(push.headers.get('Authorization')!).payload).toMatchObject({
       aud: 'https://push.example.test',
-      sub: 'mailto:hola@franciscosolis.cl',
+      sub: 'https://franciscosolis.cl',
     })
   })
 

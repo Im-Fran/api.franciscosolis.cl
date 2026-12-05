@@ -32,7 +32,7 @@ package. That is deliberate on all four counts — see below.
 ## Source layout
 
 - `src/index.ts` — the public API. Anything a Worker imports has to be re-exported here.
-- `src/company.ts` — who the sender is: legal name, RUT, address, contact address and the two
+- `src/company.ts` — who the sender is: legal name, RUT, address, the contact form URL and the two
   legal document URLs the footer links. Mirrors `src/lib/company.ts` in the website repository;
   the two are separate repositories and are kept in step by hand.
 - `src/theme.ts` — `palette` (the brand's published colours) and `theme` (what the components
@@ -158,7 +158,7 @@ package. That is deliberate on all four counts — see below.
   to `dev`) and, to keep old inboxes in step, re-encoding `apps/api/src/brand.ts`; see `README.md`.
 - **The footer identifies the company, and that is a legal requirement rather than a design
   choice.** It used to end on the brand's positioning tagline, which told a recipient nothing about
-  who had written to them. What is there now — razón social, RUT, domicilio, a contact address and
+  who had written to them. What is there now — razón social, RUT, domicilio, a link to the contact form (never a mailbox) and
   links to the Terms of Service and the Privacy Policy — comes from `company.ts` and is identical in
   every message, because an identity that varied by template would be worse than none. The legal
   links are fragments (`/legal#terms-of-service`), because the website serves every legal document

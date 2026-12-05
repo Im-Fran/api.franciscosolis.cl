@@ -71,14 +71,14 @@ describe('VAPID keys and tokens', () => {
     const keys = (await loadVapidKeys(JSON.stringify(jwk)))!
     const now = new Date('2026-09-23T12:00:00Z')
 
-    const header = await vapidAuthorization(keys, 'https://fcm.googleapis.com/fcm/send/abc', 'mailto:hola@franciscosolis.cl', 3600, now)
+    const header = await vapidAuthorization(keys, 'https://fcm.googleapis.com/fcm/send/abc', 'mailto:ops@example.test', 3600, now)
     const token = readVapid(header)
 
     expect(token.header).toEqual({ typ: 'JWT', alg: 'ES256' })
     expect(token.payload).toEqual({
       aud: 'https://fcm.googleapis.com',
       exp: Math.floor(now.getTime() / 1000) + 3600,
-      sub: 'mailto:hola@franciscosolis.cl',
+      sub: 'mailto:ops@example.test',
     })
     expect(token.publicKey).toBe(keys.publicKey)
     expect(token.signature).toHaveLength(64)

@@ -117,7 +117,7 @@ describe('branding and legibility', () => {
       'DESARROLLO Y MANTENCION DE SERVICIOS INFORMATICOS FRANCISCO SOLIS MATURANA E.I.R.L.',
       'RUT 78.473.345-9',
       'Av. Irarr\u00e1zaval 2401, Oficina 607, \u00d1u\u00f1oa, Santiago, Chile',
-      'fsolism@franciscosolis.cl',
+      'https://franciscosolis.cl/contact',
     ]) {
       expect(html).toContain(fact)
       expect(text).toContain(fact)
