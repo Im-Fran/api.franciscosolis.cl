@@ -12,7 +12,7 @@
 export {
   ADDRESS_LINE,
   company,
-  CONTACT_EMAIL,
+  CONTACT_URL,
   LEGAL_NAME,
   PRIVACY_URL,
   RUT,
@@ -37,6 +37,8 @@ export { renderEmail } from './render'
 export type { RenderedEmail } from './render'
 export { AccountAccessEmail, accountAccessSubject, renderAccountAccessEmail } from './templates/account-access'
 export type { AccountAccessEmailProps, AccountAccessEvent } from './templates/account-access'
+export { ContactMessageEmail, contactMessageSubject, renderContactMessageEmail } from './templates/contact-message'
+export type { ContactMessageEmailProps, ContactMessageKind } from './templates/contact-message'
 export { ContentEmail, renderContentEmail } from './templates/content'
 export type { ContentEmailProps } from './templates/content'
 export { ContractNoticeEmail, renderContractNoticeEmail } from './templates/contract-notice'

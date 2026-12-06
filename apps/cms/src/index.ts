@@ -10,6 +10,7 @@ import { DEFAULT_LOCALE, LOCALES } from '@/lib/locales'
 /* Routes */
 import admin from '@/routes/admin'
 import content from '@/routes/content'
+import inbox from '@/routes/inbox'
 import legal from '@/routes/legal'
 
 const app = new Hono<AppEnv>()
@@ -33,6 +34,11 @@ app.use('*', async (c, next) => {
 })
 
 app.onError((err, c) => {
+  // An exception that carries its own response — the public forms' 429, which has to send
+  // `Retry-After` — is answered as built rather than flattened into the generic shape.
+  if (err instanceof HTTPException && err.res) {
+    return err.res
+  }
   const status = err instanceof HTTPException ? err.status : 500
   if (status >= 500) {
     // Logged, never returned. An unexpected error here is usually a Drizzle failure, whose message
@@ -95,6 +101,7 @@ app.get(
 
 app.route('/', content)
 app.route('/', legal)
+app.route('/', inbox)
 app.route('/admin', admin)
 
 app.get(
@@ -105,7 +112,7 @@ app.get(
         title: 'FranciscoSolis - CMS API',
         version: '1.0.0',
         description:
-          'Content management for franciscosolis.cl: the landing page\'s collections (projects, experience, skills, certifications, education), its legal pages, and outgoing email sent through Cloudflare Email Sending. Reads of published content are public and take an optional `?locale`; everything under /admin requires an access token from the auth service belonging to an allowed email domain.',
+          'Content management for franciscosolis.cl: the landing page\'s collections (projects, experience, skills, certifications, education), its legal pages, and outgoing email sent through Cloudflare Email Sending, and the public contact and support forms that deliver to the site owner\'s inboxes. Reads of published content are public and take an optional `?locale`; everything under /admin requires an access token from the auth service belonging to an allowed email domain.',
       },
       components: {
         securitySchemes: {

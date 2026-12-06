@@ -150,7 +150,7 @@ was deployed ahead of this Worker.
 | `AUTH_ISSUER` | Expected `iss` claim. Must match `apps/auth` exactly |
 | `NOTIFICATIONS_ALLOWED_AUDIENCES` | Client ids whose tokens may read an inbox — the website only |
 | `SITE_URL` | Origin every notification path is resolved against, in email and push |
-| `VAPID_SUBJECT` | Contact the push services see, as `mailto:` |
+| `VAPID_SUBJECT` | Contact the push services see: an `https:` URL (a `mailto:` would put an inbox address in a public repository) |
 | `MAIL_FROM_EMAIL` / `MAIL_FROM_NAME` | Sender of every email |
 | `VAPID_PRIVATE_KEY` | **Secret.** P-256 private JWK; the public key is derived from it |
 

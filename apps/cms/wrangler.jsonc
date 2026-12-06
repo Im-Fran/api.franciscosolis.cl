@@ -86,8 +86,27 @@
     "MAIL_ALLOWED_SENDERS": "hola@mail.franciscosolis.cl,no-reply@mail.franciscosolis.cl",
     // Workers AI model behind the translation drafts. A var rather than a constant so a model that
     // Cloudflare retires — on their schedule, not ours — is a deploy rather than a code change.
-    "AI_TEXT_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+    "AI_TEXT_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    // Where the two public forms deliver is NOT here: `CONTACT_INBOX_EMAIL` and `SUPPORT_INBOX_EMAIL`
+    // are secrets (`wrangler secret put <NAME>`, and again with `--env dev`). This repository is
+    // public, and the forms exist so that no inbox address has to be.
+    // Public half of the Turnstile widget the forms render. The private half is the
+    // `TURNSTILE_SECRET_KEY` secret: `wrangler secret put TURNSTILE_SECRET_KEY`. Same widget as
+    // `apps/auth` (it is registered against the website's hostname, not against a Worker).
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAAPXedjKoJBZqc7x"
   },
+  // The public forms' limiter. Counters live in the namespace, so every environment has its own id
+  // (`scripts/check-environments.mjs` fails two that match). A period is 10 or 60 seconds.
+  "ratelimits": [
+    {
+      "name": "INBOX_LIMITER",
+      "namespace_id": "5101",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    }
+  ],
   "observability": {
     "enabled": true,
     "head_sampling_rate": 0.25,
@@ -142,8 +161,19 @@
         "MAIL_FROM_EMAIL": "hola@mail.franciscosolis.cl",
         "MAIL_FROM_NAME": "Francisco Solis (dev)",
         "MAIL_ALLOWED_SENDERS": "hola@mail.franciscosolis.cl,no-reply@mail.franciscosolis.cl",
-        "AI_TEXT_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-      }
+        "AI_TEXT_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAFC9QcnPB377ATKw"
+      },
+      "ratelimits": [
+        {
+          "name": "INBOX_LIMITER",
+          "namespace_id": "5201",
+          "simple": {
+            "limit": 5,
+            "period": 60
+          }
+        }
+      ]
     },
     // The environment the test suite runs against, and the only reason it exists is the `ai`
     // binding above. Workers AI has no local emulation, so @cloudflare/vitest-pool-workers responds
@@ -186,8 +216,20 @@
         "MAIL_FROM_EMAIL": "hola@mail.franciscosolis.cl",
         "MAIL_FROM_NAME": "Francisco Solis",
         "MAIL_ALLOWED_SENDERS": "hola@mail.franciscosolis.cl,no-reply@mail.franciscosolis.cl",
-        "AI_TEXT_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
-      }
+        "AI_TEXT_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        "CONTACT_INBOX_EMAIL": "contact-inbox@example.test",
+        "SUPPORT_INBOX_EMAIL": "support-inbox@example.test"
+      },
+      "ratelimits": [
+        {
+          "name": "INBOX_LIMITER",
+          "namespace_id": "5301",
+          "simple": {
+            "limit": 5,
+            "period": 60
+          }
+        }
+      ]
     }
   }
 }

@@ -178,6 +178,9 @@ Paths below are relative to `https://api.franciscosolis.cl/cms`.
 | `GET` | `/content/:collection/:slug` | A single published entry (`locale`) |
 | `GET` | `/legal` | Published legal pages, without bodies (`locale`) |
 | `GET` | `/legal/:slug` | A single published legal page (`locale`) |
+| `GET` | `/inbox/config` | Whether the contact and support forms need a Turnstile challenge, and its site key |
+| `POST` | `/contact` | Sends a message to the site owner (`name`, `email`, `subject`, `message`, `turnstile_token`) |
+| `POST` | `/support` | Same, to the support inbox, with an optional `product` |
 | `GET` | `/openapi.json` | This Worker's OpenAPI document |
 
 ### Editorial (Bearer token required)
@@ -335,8 +338,17 @@ All configuration lives in `wrangler.jsonc` under `vars`:
 | `MAIL_FROM_EMAIL` / `MAIL_FROM_NAME` | Default sender identity |
 | `MAIL_ALLOWED_SENDERS` | Addresses an editor may send as |
 | `AI_TEXT_MODEL` | Workers AI model behind the translation drafts |
+| `TURNSTILE_SITE_KEY` | Public half of the Turnstile widget the public forms render |
 
-Bindings: `DB` (D1 `franciscosolis_cms`), `EMAIL` (Cloudflare Email Sending, restricted by
+Secrets (`wrangler secret put <NAME>`, and again with `--env dev` — a different store):
+
+| Secret | Purpose |
+|--------|---------|
+| `CONTACT_INBOX_EMAIL` | Where `POST /contact` delivers. Never in the repository: it is public |
+| `SUPPORT_INBOX_EMAIL` | Where `POST /support` delivers |
+| `TURNSTILE_SECRET_KEY` | Verifies a form's Turnstile token. Unset, the forms challenge nobody |
+
+Bindings: `INBOX_LIMITER` (rate limit for the public forms), `DB` (D1 `franciscosolis_cms`), `EMAIL` (Cloudflare Email Sending, restricted by
 `allowed_sender_addresses`), `AI` (Workers AI, used only by `POST /admin/translate`) and `AUTH`
 (service binding to the auth Worker, used only to read its published JWKS — see the note on offline
 verification below).
