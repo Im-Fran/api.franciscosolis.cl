@@ -260,9 +260,9 @@ Four things about this are worth not re-deriving:
   Worker bound to it, but it is *not* a Worker, so it adds no edge to the deploy order: a producer
   deployed before its consumer simply leaves messages waiting.
 
-`.github/workflows/deploy-dev.yml` deploys the stack on a push to `dev`, in four stages that follow
-the binding graph above: migrations, `auth-dev`, the five remaining modules in parallel, then
-`api-dev`. Unlike production (below), the migrations there are strictly ordered before the deploy.
+`.github/workflows/deploy.yml` deploys the stack when a **tag** is pushed (see *Deploys and
+migrations*), in four stages that follow the binding graph above: migrations, `auth`, the five
+remaining modules in parallel, then `api`. The migrations are strictly ordered before the deploy.
 Its token needs `Workers R2 Storage:Edit` and `Queues:Edit` on top of `D1:Edit` and
 `Workers Scripts:Edit` — `auth`, `marketplace` and `custom-apps` each bind a bucket, four Workers
 bind the notifications queue, and a deploy that cannot read either fails with an authentication error rather
@@ -276,50 +276,31 @@ and `_dev` D1 databases (whose ids are committed in `apps/notifications/wrangler
 and the OAuth client applications, which are rows in the *dev* auth database and therefore do not
 exist until they are registered (`pnpm run applications -- … --dev --remote`).
 
-Today `dev` is the default branch and a push to it releases *both* stacks. When the `prd` branch
-arrives, production moves behind it as a dashboard change and nothing here moves with it —
-`deploy-dev.yml` already watches `dev` and only `dev`.
-
 ## Deploys and migrations
 
-The **production** Workers are deployed by **Cloudflare's Git integration**, not from this repo —
-that is what the "Workers Builds" checks on a PR are. Nothing here configures it, and no workflow
-should duplicate it. The development stack is the half that *can* live in git, and does:
-`.github/workflows/deploy-dev.yml` owns it, because that integration runs a plain `wrangler deploy`
-with no way to pass `--env dev`.
+**Nothing deploys on a push.** `.github/workflows/deploy.yml` runs when a tag is pushed, and the tag
+picks the stack: `v1.4.0` deploys **production**, `v1.4.0.dev` (a tag ending in `.dev`) deploys the
+**development** stack. The tagged commit must already be on `dev`, and tags are immutable (the
+`Release Tags` repository ruleset), so a failed deploy is re-run from the Actions tab on that tag, or
+replaced by a new one. It replaces Cloudflare's Git integration for production — that integration must
+be disabled in the dashboard, or each push to its connected branch deploys a second time.
 
-What that integration does not do is touch D1, so `.github/workflows/migrate.yml` owns that:
-it applies pending migrations for the stateful Workers (`auth`, `cms`, `marketplace`,
-`notifications`, `custom-apps`) on a push to `dev`
-that touches `apps/*/migrations/**`, one job per database, plus a bare `workflow_dispatch` for a
-manual run. It needs the `CLOUDFLARE_API_TOKEN` (D1:Edit) and `CLOUDFLARE_ACCOUNT_ID` repository
-secrets. Adding another stateful app means adding it to that matrix. The dispatch deliberately takes no
-"which database" input: applying is idempotent, so picking one buys nothing, and selecting per app
-would mean building the matrix dynamically — the `matrix` context is not available in a job-level
-`if`, which is the shape that silently selects no jobs at all.
+Both targets run the same four stages, differing only in the script suffix (`deploy` vs
+`deploy:dev`, `db:migrate:remote` vs `db:migrate:remote:dev`): migrations for the five databases,
+`auth`, the five other modules, then `api`. Because migrations now run *before* the code in the same
+workflow, the old race between a migration and a deploy is gone, and `.github/workflows/migrate.yml`
+is only a manual (`workflow_dispatch`) repair tool for a production database that has drifted. It
+needs `CLOUDFLARE_API_TOKEN` (D1:Edit) and `CLOUDFLARE_ACCOUNT_ID`; adding another stateful app means
+adding it to that matrix and to `deploy.yml`'s.
 
-Three things about it are worth not re-deriving:
-
-- **Wrangler is what makes it safe to automate.** In a non-interactive shell it skips its
-  confirmation prompt but still captures a backup first, and a migration that errors is rolled back
-  with the previous one left applied — so a failed run is re-runnable rather than a half-migrated
-  database.
-- **The migration and the deploy race**, because Cloudflare starts its build from the same push.
-  That is tolerable only because of how these Workers fail on a schema that is behind: Drizzle emits
-  an explicit column list, SQLite reads a double-quoted unknown column as a *string literal* rather
-  than erroring, and the JSON parsers here (`parseJson`, `parseTranslations`) fall back on the
-  garbage — so a public read degrades to the pre-migration shape instead of 500-ing. A write does
-  error, because that fallback does not apply to a column list or a `SET` clause. Net effect: the
-  editorial API is down for the length of the migration, the public site is not.
-- **Strict ordering is available and deliberately not used**: pointing Cloudflare's *build command*
-  at `pnpm run db:migrate:remote` would sequence it before that Worker's deploy, but it is dashboard
-  configuration this repo cannot hold or review. The workflow is the version that lives in git.
+Wrangler is what makes migrating in CI safe: in a non-interactive shell it skips its confirmation
+prompt but still captures a backup first, and a migration that errors is rolled back with the
+previous one left applied — so a failed run is re-runnable rather than a half-migrated database.
 
 `pnpm run db:migrate:remote` / `db:migrate:list` / `db:migrate:local` at the root fan out to every
 app that declares them, which is exactly `auth`, `cms`, `marketplace`, `notifications` and
-`custom-apps` —
-`pnpm run -r` skips
-the rest, and runs them sequentially rather than in parallel, which is what migrations want.
+`custom-apps` — `pnpm run -r` skips the rest, and runs them sequentially rather than in parallel,
+which is what migrations want.
 
 ## Versioning
 

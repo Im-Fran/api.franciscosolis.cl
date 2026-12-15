@@ -381,7 +381,7 @@ There are two full stacks of these Workers on the account, and they share nothin
 | Databases | `franciscosolis_auth`, `_cms`, `_marketplace`, `_notifications`, `_custom_apps` | the same five with a `_dev` suffix |
 | Buckets | `franciscosolis-avatars`, `franciscosolis-app-releases`, `franciscosolis-custom-apps-screenshots`, `franciscosolis-custom-apps-releases` | the same four with a `-dev` suffix |
 | Queues | `franciscosolis-notifications`, `franciscosolis-custom-apps-telemetry` | the same two with a `-dev` suffix |
-| Deployed by | Cloudflare's Git integration (dashboard) | `.github/workflows/deploy-dev.yml` |
+| Deployed by | `.github/workflows/deploy.yml` on a `vX.Y.Z` tag | the same workflow on a `vX.Y.Z.dev` tag |
 
 The `-dev` suffix is not typed anywhere: each app declares a named Wrangler environment called
 `dev`, and Wrangler appends the environment name to the Worker name. `wrangler deploy --env dev`
@@ -531,7 +531,7 @@ pnpm exec wrangler r2 bucket create franciscosolis-custom-apps-releases-dev
 openssl rand -base64 48 | pnpm exec wrangler secret put UPDATE_DOWNLOAD_SECRET
 ```
 
-The `CLOUDFLARE_API_TOKEN` behind `deploy-dev.yml` also needs **Queues:Edit** on top of `D1:Edit`,
+The `CLOUDFLARE_API_TOKEN` behind `deploy.yml` also needs **Queues:Edit** on top of `D1:Edit`,
 `Workers Scripts:Edit` and `Workers R2 Storage:Edit` — it deploys four Workers bound to a queue — and
 **Workers Routes:Edit**, for the ingest route `custom-apps-dev` claims.
 
@@ -597,13 +597,13 @@ node scripts/migrate-pages-to-marketplace.mjs --apply \
   --only=purchases,payment_events,sale_vouchers,download_events --since=<cutover unix seconds>
 ```
 
-### Where the `prd` branch fits
+### Tags deploy
 
-Today `dev` is the default branch and every push to it releases *both* stacks: Cloudflare's Git
-integration builds production from it, and `deploy-dev.yml` deploys the development one. That is
-temporary. Once a `prd` branch exists, production moves behind it — one dashboard change, pointing
-each Worker's build at `prd` — and nothing in this repository has to move with it: `deploy-dev.yml`
-already watches `dev` and only `dev`.
+Nothing deploys on a push. `.github/workflows/deploy.yml` runs when a tag is pushed, and the tag picks
+the stack: `v1.4.0` deploys **production**, `v1.4.0.dev` (a tag ending in `.dev`) deploys **development**.
+The tagged commit must already be on `dev`. Tags are immutable (the `Release Tags` ruleset), so a failed
+deploy is re-run from the Actions tab on that tag, or replaced by a new one. This replaces Cloudflare's
+Git integration for production: disable it in the dashboard, or each push to its branch deploys twice.
 
 ---
 
@@ -671,10 +671,10 @@ pnpm exec wrangler secret put VAPID_PRIVATE_KEY
 ### Database migrations
 
 The five stateful Workers — `auth`, `cms`, `marketplace`, `notifications` and `custom-apps` — own a D1 database each, and their migrations are
-applied by the **`Migrate` workflow** (`.github/workflows/migrate.yml`), not by hand. It runs on a
-push to `dev` that touches `apps/*/migrations/**`, one job per database, and can also be started by
-hand from the Actions tab — applying is idempotent, so a run against a database that is already
-current is a no-op.
+applied by the **`Deploy` workflow** (`.github/workflows/deploy.yml`) on every tagged deploy, one job
+per database, before any code. The `Migrate` workflow (`migrate.yml`) can also be started by hand from
+the Actions tab — applying is idempotent, so a run against a database that is already current is a
+no-op.
 
 It needs two repository secrets: `CLOUDFLARE_API_TOKEN` (with the **D1:Edit** permission on the
 account) and `CLOUDFLARE_ACCOUNT_ID`. Without them the workflow stops on its first step and says so
@@ -693,14 +693,8 @@ pnpm run db:migrate:remote    # apply it
 pnpm run db:migrate:local     # the same, against the local dev databases
 ```
 
-**One caveat about ordering.** The Workers themselves are deployed by Cloudflare's Git integration,
-which starts from the same push, so the migration and the deploy race rather than being sequenced.
-That is tolerable because of how these Workers fail on a schema that is behind: a public read
-degrades to the pre-migration shape, while an editorial write errors outright — so the window costs
-the CMS its write path for as long as the migration takes and costs the public site nothing. If it
-ever needs to be strictly ordered, point Cloudflare's **build command** at `pnpm run
-db:migrate:remote` with `CLOUDFLARE_API_TOKEN` in the build environment; it then runs before that
-Worker's deploy, and this workflow becomes redundant.
+**Ordering.** Migrations run inside `deploy.yml`, strictly before any code ships, so the schema is
+always ahead of the Worker that reads it. The `Migrate` workflow is now a manual repair tool only.
 
 To regenerate Cloudflare binding types after editing `wrangler.jsonc`:
 
@@ -729,8 +723,8 @@ pnpm run cf-typegen
 | `pnpm-workspace.yaml` | Workspace packages (`apps/*`, `packages/*`) and shared dependency catalog |
 | `apps/*/vitest.config.ts` | Test runtime for that app — bindings, D1 migrations and service-binding stubs |
 | `.github/workflows/ci.yml` | CI pipeline: typecheck, test and dry-run build, one independent check per app |
-| `.github/workflows/migrate.yml` | Applies pending production D1 migrations, one job per database |
-| `.github/workflows/deploy-dev.yml` | Deploys the development stack in binding order |
+| `.github/workflows/migrate.yml` | Manual repair: applies pending production D1 migrations, one job per database |
+| `.github/workflows/deploy.yml` | On a tag, migrates and deploys production or (`.dev`) development in binding order |
 
 ---
 
