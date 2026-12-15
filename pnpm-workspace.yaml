@@ -13,7 +13,7 @@ catalog:
   react-email: ^6.9.2
   typescript: ^7.0.2
   valibot: ^1.4.2
-  vitest: ^4.1.11
+  vitest: ^5.1.2
   wrangler: ^4.125.0
   '@cloudflare/vitest-pool-workers': ^0.22.0
   '@hono/standard-validator': ^0.4.0
