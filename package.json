@@ -7,6 +7,7 @@
     "url": "https://github.com/Im-Fran/api.franciscosolis.cl.git"
   },
   "scripts": {
+    "release:tag": "node scripts/release-tag.mjs",
     "dev": "pnpm run -r --parallel --aggregate-output dev",
     "build": "pnpm run -r build",
     "build:dev": "pnpm run -r build:dev",
