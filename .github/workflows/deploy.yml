@@ -1,0 +1,251 @@
+name: Deploy
+
+# Deploys the whole stack when a tag is pushed — and only then, never on a push to a branch.
+#
+#   v1.4.0      → production   (api, landing, auth, cms, marketplace, notifications, custom-apps)
+#   v1.4.0.dev  → development  (the same seven with a `-dev` suffix, at api-dev.franciscosolis.cl)
+#
+# A tag ending in `.dev` is the development stack; anything else is production. The tagged commit
+# must already be on `dev`, so a tag cannot ship a branch nobody reviewed. Tags are immutable (a
+# repository ruleset), so a failed run is re-run from the Actions tab — "Run workflow" on the tag —
+# or replaced by a new tag.
+#
+# This replaces Cloudflare's Git integration for production: disable it in the dashboard, or every
+# push to the connected branch deploys a second time. Wrangler is what both targets go through; the
+# only difference is the script suffix (`deploy` vs `deploy:dev`, `db:migrate:remote` vs
+# `db:migrate:remote:dev`), carried in `S` below.
+#
+# Four stages, in the order the service bindings force — a binding is resolved at deploy time
+# against a Worker that must already exist:
+#
+#  1. `migrate` applies pending D1 migrations to the five databases that exist. Strictly before any
+#     code, so the schema is always ahead of the Worker that reads it.
+#  2. `auth` alone: `cms`, `marketplace`, `notifications` and `custom-apps` bind it as a service.
+#  3. `modules`, the five others, in parallel: none of them binds another.
+#  4. `gateway` (`api`) last: it binds all six.
+#
+# The notifications queues are not part of this ordering — a queue is not a Worker, it is created
+# once outside this repository (see the README) and producers deployed first simply leave messages
+# waiting.
+
+on:
+  push:
+    tags: ['v[0-9]*']
+  # Re-run a deploy without a new tag: pick the tag in "Use workflow from".
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy per target at a time, and never cancel one in flight: a run interrupted between the
+# modules and the gateway leaves the two halves on different generations.
+concurrency:
+  group: deploy-${{ endsWith(github.ref_name, '.dev') && 'dev' || 'prod' }}
+  cancel-in-progress: false
+
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+jobs:
+  # Decides the target and refuses anything that is not a tag on `dev`.
+  resolve:
+    name: resolve target
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      target: ${{ steps.target.outputs.target }}
+      suffix: ${{ steps.target.outputs.suffix }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Resolve target
+        id: target
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [ "$REF_TYPE" != "tag" ]; then
+            echo "::error::Deploys run from a tag. Pick a tag in \"Use workflow from\", not a branch."
+            exit 1
+          fi
+          if ! printf '%s' "$TAG" | grep -Eq '^[A-Za-z0-9.+_-]+$'; then
+            echo "::error::The tag contains characters outside [A-Za-z0-9.+_-]."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/dev; then
+            echo "::error::The tagged commit is not on dev. Merge it first, then tag."
+            exit 1
+          fi
+          case "$TAG" in
+            *.dev) target=development; suffix=':dev' ;;
+            *)     target=production;  suffix='' ;;
+          esac
+          echo "target=$target" >> "$GITHUB_OUTPUT"
+          echo "suffix=$suffix" >> "$GITHUB_OUTPUT"
+          echo "## Deploying $TAG to **$target**" >> "$GITHUB_STEP_SUMMARY"
+
+  # The five Workers that own a database. `api` and `landing` are stateless.
+  migrate:
+    name: migrate ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: resolve
+    env:
+      S: ${{ needs.resolve.outputs.suffix }}
+
+    strategy:
+      # One database failing must not leave the others un-migrated as a side effect.
+      fail-fast: false
+      matrix:
+        app: [auth, cms, marketplace, notifications, custom-apps]
+
+    # Never two runs against the same database at once, never cancelled mid-apply.
+    concurrency:
+      group: migrate-${{ needs.resolve.outputs.target }}-${{ matrix.app }}
+      cancel-in-progress: false
+
+    steps:
+      # First, before anything installs, so a missing secret reads as a missing secret rather than
+      # as a Wrangler authentication error several minutes later.
+      - name: Check credentials
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID must be set as repository secrets. The token needs D1:Edit, Workers Scripts:Edit, Workers R2 Storage:Edit, Queues:Edit and Workers Routes:Edit on this account — a deploy that cannot do any of it fails with an authentication error that never names the permission."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Recorded before the apply because this is the only moment it is knowable.
+      - name: List pending migrations
+        run: |
+          echo "## ${{ matrix.app }} (${{ needs.resolve.outputs.target }})" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          pnpm --filter ${{ matrix.app }} run "db:migrate:list$S" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      # Wrangler skips its prompt in a non-interactive shell, takes a backup first, and rolls back a
+      # migration that errors, so a failure here is safe to re-run once the migration is fixed.
+      - name: Apply migrations
+        run: pnpm --filter ${{ matrix.app }} run "db:migrate:remote$S"
+
+  auth:
+    name: deploy auth
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [resolve, migrate]
+    env:
+      S: ${{ needs.resolve.outputs.suffix }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Deploy
+        run: pnpm --filter auth run "deploy$S"
+
+  # `landing` binds nothing and only waits here for the sake of one ordering rule instead of two.
+  modules:
+    name: deploy ${{ matrix.app }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [resolve, auth]
+    env:
+      S: ${{ needs.resolve.outputs.suffix }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [landing, cms, marketplace, notifications, custom-apps]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Deploy
+        run: pnpm --filter ${{ matrix.app }} run "deploy$S"
+
+  gateway:
+    name: deploy api
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [resolve, modules]
+    env:
+      S: ${{ needs.resolve.outputs.suffix }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Deploy
+        run: pnpm --filter api run "deploy$S"
+
+      - name: Record what is deployed
+        env:
+          TARGET: ${{ needs.resolve.outputs.target }}
+        run: |
+          if [ "$TARGET" = development ]; then
+            gateway=https://api-dev.franciscosolis.cl; ingest=https://ingest-dev.franciscosolis.cl
+          else
+            gateway=https://api.franciscosolis.cl; ingest=https://ingest.franciscosolis.cl
+          fi
+          {
+            echo "## Deployed ${GITHUB_REF_NAME} → $TARGET"
+            echo
+            echo "- Gateway: $gateway"
+            echo "- Ingest (client apps): $ingest/custom-apps/v1"
+          } >> "$GITHUB_STEP_SUMMARY"

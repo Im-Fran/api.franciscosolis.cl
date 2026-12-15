@@ -1,0 +1,63 @@
+name: 🐛 Bug report
+description: Something behaves differently than it should.
+labels: ["bug"]
+body:
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Before reporting
+      options:
+        - label: I searched the existing issues and this is not a duplicate.
+          required: true
+        - label: This is not a security problem (those go through a private advisory).
+          required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected to see instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does it happen
+      options:
+        - Gateway (api)
+        - Landing
+        - Auth (OAuth / OpenID Connect)
+        - CMS
+        - Marketplace
+        - Notifications
+        - Custom apps
+        - Emails or translation packages
+        - Build, CI or deployment
+        - Somewhere else / not sure
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Production or development stack, plus the endpoint involved.
+      placeholder: "production — GET /auth/.well-known/jwks.json"
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Logs, screenshots or anything else
+      description: Remove tokens, cookies and personal data before pasting.
