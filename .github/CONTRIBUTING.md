@@ -64,6 +64,14 @@ Nothing deploys on a push. A deploy starts when a tag is pushed:
 | `v1.4.0` | production |
 | `v1.4.0.dev` | development (`api-dev.franciscosolis.cl`) |
 
+Create and push the tag with the helper (it checks the commit is on `dev`, that the tag is new, and
+asks before pushing):
+
+```bash
+pnpm run release:tag 1.4.0 --dev --push   # development
+pnpm run release:tag 1.4.0 --push         # production
+```
+
 The tagged commit must already be on `dev`. Tags are immutable — a failed deploy
 is re-run from the Actions tab, or fixed with a new tag, never by moving one.
 
