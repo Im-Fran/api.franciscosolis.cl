@@ -21,14 +21,9 @@ name: Migrate
 # `pnpm run db:migrate:remote` (with CLOUDFLARE_API_TOKEN in the build environment) and it runs
 # before that Worker's deploy, in order. This workflow is the version that lives in git.
 
+# A deploy (deploy.yml, on a tag) now migrates strictly before it ships code, so this no longer runs
+# on a push. It stays as a manual repair tool for a production database that has drifted.
 on:
-  push:
-    branches: [dev]
-    # Only when a migration actually lands. Applying is a no-op when nothing is pending, but a job
-    # that runs on every push is a job whose green tick stops meaning anything.
-    paths:
-      - 'apps/*/migrations/**'
-      - '.github/workflows/migrate.yml'
   # No inputs on purpose. Applying is idempotent, so "migrate one database" and "migrate both" have
   # the same outcome for a database that is already current — and selecting one would have to be
   # done by building the matrix dynamically, since the `matrix` context is not available in a
