@@ -3,7 +3,7 @@ packages:
   - "packages/*"
 
 catalog:
-  axios: ^1.19.0
+  axios: ^1.22.0
   drizzle-kit: ^0.31.10
   drizzle-orm: ^0.45.2
   hono: ^4.13.3
