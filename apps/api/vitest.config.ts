@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url'
-import { cloudflareTest } from '@cloudflare/vitest-pool-workers'
+import { cloudflareTest } from '@cloudflare/vitest-plugin'
 import { defineConfig } from 'vitest/config'
 import { internalWorkers } from './test/stubs.ts'
 
@@ -22,6 +22,8 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   test: {
+    // Off by default before Vitest 5. Several suites count calls across the tests of a file.
+    clearMocks: false,
     include: ['test/**/*.test.ts'],
     coverage: {
       // workerd exposes no V8 coverage hooks, so instrumentation is the only provider that works.

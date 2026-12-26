@@ -162,10 +162,10 @@ pnpm `catalog` so every worker stays on the same Hono/valibot/wrangler versions.
 - **Shared dependency versions** — `pnpm-workspace.yaml` pins `hono`, `hono-openapi`,
   `valibot`, `wrangler`, `axios`, `drizzle-orm`, `drizzle-kit`, `react`, `react-dom`,
   `react-email`, `@react-email/render`, `typescript`, `vitest`,
-  `@cloudflare/vitest-pool-workers`, `@vitest/coverage-istanbul`, `@hono/standard-validator`
+  `@cloudflare/vitest-plugin`, `@vitest/coverage-istanbul`, `@hono/standard-validator`
   and `@valibot/to-json-schema` in a single `catalog` consumed by every workspace package.
 - **Tested inside the real runtime** — every app has unit and functional suites that execute in
-  `workerd` through `@cloudflare/vitest-pool-workers`, against live D1 databases and real service
+  `workerd` through `@cloudflare/vitest-plugin`, against live D1 databases and real service
   bindings rather than Node stand-ins. CI runs each app as its own independent check.
 
 ---
@@ -187,7 +187,7 @@ pnpm `catalog` so every worker stays on the same Hono/valibot/wrangler versions.
 | HTTP client | axios |
 | Language | TypeScript (strict) |
 | Package manager | pnpm workspaces (11.17.0) with a shared dependency catalog |
-| Testing | [Vitest](https://vitest.dev) running inside `workerd` via `@cloudflare/vitest-pool-workers` |
+| Testing | [Vitest](https://vitest.dev) running inside `workerd` via `@cloudflare/vitest-plugin` |
 | CI | GitHub Actions, one independent check per app |
 | Deployment | Cloudflare Wrangler, custom domain `api.franciscosolis.cl` |
 | Inter-service comms | Cloudflare Workers service bindings, plus one queue for notification events |
@@ -290,7 +290,7 @@ Each app can also be run individually from its own directory, e.g. `cd apps/api 
 Every app has its own suite, split into **unit** tests (`test/unit/`, a module in isolation) and
 **functional** tests (`test/functional/`, a request travelling through the Worker).
 
-Tests run **inside `workerd`** via [`@cloudflare/vitest-pool-workers`](https://developers.cloudflare.com/workers/testing/vitest-integration/),
+Tests run **inside `workerd`** via [`@cloudflare/vitest-plugin`](https://developers.cloudflare.com/workers/testing/vitest-integration/),
 not in Node. That matters: D1, service bindings, the Email Sending binding and the Workers globals
 are all real under test, so a suite cannot pass against behaviour the production runtime would
 reject. Each app's `vitest.config.ts` reuses its own `wrangler.jsonc`, so the test runtime inherits

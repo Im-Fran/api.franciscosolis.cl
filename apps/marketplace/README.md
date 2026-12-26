@@ -103,7 +103,7 @@ domain gate at all — the whole point is that anybody can buy, and anybody who 
 | Email | Cloudflare Email Sending + `@franciscosolis/emails` (the voucher, and nothing else) |
 | Machine translation | Workers AI + `@franciscosolis/translate` |
 | View deduplication | The Cache API (`caches.default`) |
-| Tests | Vitest inside `workerd` (`@cloudflare/vitest-pool-workers`) |
+| Tests | Vitest inside `workerd` (`@cloudflare/vitest-plugin`) |
 
 ---
 

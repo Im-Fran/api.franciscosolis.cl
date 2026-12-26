@@ -5,7 +5,7 @@ import { auditLogs, contentEntries, emailMessages, emailTemplates, legalPages } 
 /**
  * Seeding helpers over the live D1 instance.
  *
- * `@cloudflare/vitest-pool-workers` gives every test *file* its own database but does not roll a
+ * `@cloudflare/vitest-plugin` gives every test *file* its own database but does not roll a
  * test back, so rows written by one test are still there in the next one. Every file therefore
  * clears the tables in a `beforeEach` rather than relying on isolation it does not get.
  */

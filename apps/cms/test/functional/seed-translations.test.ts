@@ -80,7 +80,8 @@ describe('the Spanish translation seed', () => {
 
   it('carries no DDL, which is what keeps it out of the drizzle journal', () => {
     for (const query of translationMigration().queries) {
-      expect(query).toMatch(/^UPDATE/)
+      // The statement may arrive with the migration's leading comments still attached.
+      expect(query.replace(/^\s*--.*$/gm, '').trim()).toMatch(/^UPDATE/)
       expect(query).not.toMatch(/\b(CREATE|ALTER|DROP)\b/i)
     }
   })

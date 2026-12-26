@@ -6,7 +6,7 @@ import type { AiBinding } from '@/env'
  * Stand-in for Workers AI.
  *
  * The binding is not declared in the `test` environment of `wrangler.jsonc`, and that is not an
- * oversight — `@cloudflare/vitest-pool-workers` answers an `ai` binding by opening a remote proxy
+ * oversight — `@cloudflare/vitest-plugin` answers an `ai` binding by opening a remote proxy
  * session against the real Cloudflare account, which needs an API token CI does not have and bills
  * real neurons for a unit test. So the suite supplies it by assignment instead, the same way the
  * `AUTH` service binding is stubbed in `tokens.ts`.

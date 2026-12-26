@@ -461,7 +461,7 @@ app.post(
     const context = getRequestContext(c)
     const { record, application } = await loadAuthorizationRequest(db, c.req.param('handle'))
 
-    const payload = await c.req.json().catch(() => ({}))
+    const payload: Record<string, unknown> = await c.req.json<Record<string, unknown>>().catch(() => ({}))
     const parsed = v.safeParse(magicLinkBodySchema, {
       email: payload.email,
       turnstile_token: payload.turnstile_token,

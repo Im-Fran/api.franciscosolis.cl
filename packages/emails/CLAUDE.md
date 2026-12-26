@@ -73,7 +73,7 @@ package. That is deliberate on all four counts — see below.
   stale artifact. This is also why there is no `build` script for the root `-r build` to run.
 - **Tests live in the consuming apps, not here.** Rendering has to work inside `workerd`,
   and `apps/auth`'s and `apps/cms`'s suites already run there via
-  `@cloudflare/vitest-pool-workers`. A Node-side suite here would pass on code paths the
+  `@cloudflare/vitest-plugin`. A Node-side suite here would pass on code paths the
   Workers never take. `apps/auth/test/unit/email.test.ts` is the reference.
 - **The plain-text part is derived, never authored.** `renderEmail` renders the HTML once
   and converts it, so the two bodies cannot drift apart. It also turns off html-to-text's
