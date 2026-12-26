@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url'
-import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-pool-workers'
+import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin'
 import { defineConfig } from 'vitest/config'
 
 // The real migrations directory, handed to each test file's isolated D1 instance by `test/setup.ts`.
@@ -34,6 +34,8 @@ export default defineConfig({
     },
   },
   test: {
+    // Off by default before Vitest 5. Several suites count calls across the tests of a file.
+    clearMocks: false,
     include: ['test/**/*.test.ts'],
     // The maintenance suite renders emails and makes many D1 round trips per test; the 5 s default
     // timed out at random under load (a full-monorepo run), so give each test and hook real headroom.

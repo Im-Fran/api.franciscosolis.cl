@@ -16,7 +16,9 @@
   // restated under `env.dev`: `alias` is inherited, and Wrangler rejects it inside an environment.
   "alias": {
     "prettier/standalone": "../../packages/emails/src/prettier-stub.ts",
-    "prettier/plugins/html": "../../packages/emails/src/prettier-stub.ts"
+    "prettier/plugins/html": "../../packages/emails/src/prettier-stub.ts",
+    // Optional import of `hono-openapi`'s JSON Schema converter, unused with Valibot. See the stub.
+    "zod-to-json-schema": "../../packages/stubs/zod-to-json-schema.ts"
   },
   // The ingest surface, and the one public route of an internal module in this repository.
   //

@@ -122,7 +122,7 @@ workspace/catalog, root scripts).
   in `apps/notifications` on WebCrypto, without a library that assumes Node.
 - Cloudflare Workers runtime (`nodejs_compat`), no separate build step; Wrangler bundles
   on `dev`/`deploy`.
-- Vitest running inside `workerd` via `@cloudflare/vitest-pool-workers`, also catalogued.
+- Vitest running inside `workerd` via `@cloudflare/vitest-plugin`, also catalogued.
 
 ## Commands (run from repo root)
 
@@ -171,7 +171,7 @@ and `functional/` (a request through the Worker via `SELF`). Config lives in eac
 
 Non-obvious things about this harness, learned the hard way — do not re-derive them:
 
-- The pinned `@cloudflare/vitest-pool-workers` (0.19.x, for Vitest 4) has **no
+- The pinned `@cloudflare/vitest-plugin` (1.x, for Vitest 5) has **no
   `/config` entrypoint and no `defineWorkersConfig`**. Configuration goes through the
   `cloudflareTest()` Vite plugin inside a plain `defineConfig` from `vitest/config`.
 - It also exports **no `fetchMock`**. Control outbound HTTP with `vi.mock('axios', …)` or
@@ -179,6 +179,8 @@ Non-obvious things about this harness, learned the hard way — do not re-derive
   that Worker shares the test's isolate.
 - The `@/*` alias must be restated as a Vite `resolve.alias`; Wrangler reads it from
   tsconfig when bundling, but Vite does not.
+- Every `vitest.config.ts` sets `clearMocks: false`. Vitest 5 turns it on, and several suites count
+  calls across the tests of a file (the JWKS cache is the clearest case).
 - Coverage must use the **istanbul** provider — `workerd` exposes no V8 coverage hooks.
 - `apps/auth`, `apps/cms`, `apps/marketplace`, `apps/notifications` and `apps/custom-apps` apply their real `migrations/` directory
   to each test file's isolated D1 instance (`readD1Migrations` in the config, `applyD1Migrations` in

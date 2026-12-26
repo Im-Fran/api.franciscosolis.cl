@@ -11,6 +11,10 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  // Optional import of `hono-openapi`'s JSON Schema converter, unused with Valibot. See the stub.
+  "alias": {
+    "zod-to-json-schema": "../../packages/stubs/zod-to-json-schema.ts"
+  },
   "placement": {
     "mode": "smart"
   },

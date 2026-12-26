@@ -1,9 +1,9 @@
 import { fileURLToPath } from 'node:url'
-import { cloudflareTest } from '@cloudflare/vitest-pool-workers'
+import { cloudflareTest } from '@cloudflare/vitest-plugin'
 import { defineConfig } from 'vitest/config'
 
 /**
- * Tests run inside `workerd` through `@cloudflare/vitest-pool-workers`, not in Node: this Worker
+ * Tests run inside `workerd` through `@cloudflare/vitest-plugin`, not in Node: this Worker
  * uses the Workers runtime globals, and a Node-based test double would validate a runtime the code
  * never actually executes on.
  */
@@ -29,6 +29,8 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   test: {
+    // Off by default before Vitest 5. Several suites count calls across the tests of a file.
+    clearMocks: false,
     include: ['test/**/*.test.ts'],
     coverage: {
       // workerd exposes no V8 coverage hooks, so instrumentation is the only provider that works.

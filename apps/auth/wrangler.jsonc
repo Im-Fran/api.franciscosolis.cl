@@ -25,7 +25,9 @@
   // deploy — the dev bundle came out byte for byte the size of the production one either way.
   "alias": {
     "prettier/standalone": "../../packages/emails/src/prettier-stub.ts",
-    "prettier/plugins/html": "../../packages/emails/src/prettier-stub.ts"
+    "prettier/plugins/html": "../../packages/emails/src/prettier-stub.ts",
+    // Optional import of `hono-openapi`'s JSON Schema converter, unused with Valibot. See the stub.
+    "zod-to-json-schema": "../../packages/stubs/zod-to-json-schema.ts"
   },
   "d1_databases": [
     {

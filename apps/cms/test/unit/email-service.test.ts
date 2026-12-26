@@ -340,7 +340,7 @@ describe('the real EMAIL binding under miniflare', () => {
   // rejection, which fails the whole run. `resolveSender` covers that boundary above instead.
   it('accepts an allowlisted sender and answers with a message id', async () => {
     const result = await env.EMAIL.send({
-      from: { email: 'no-reply@mail.franciscosolis.cl' },
+      from: { email: 'no-reply@mail.franciscosolis.cl', name: 'Francisco Solis' },
       to: ['a@example.com'],
       subject: 'S',
       text: 'T',

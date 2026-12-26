@@ -53,7 +53,7 @@ jobs:
       - name: Typecheck
         run: pnpm --filter ${{ matrix.app }} run typecheck
 
-      # Tests execute inside workerd via @cloudflare/vitest-pool-workers, so this exercises the
+      # Tests execute inside workerd via @cloudflare/vitest-plugin, so this exercises the
       # real Workers runtime — D1, service bindings and all — rather than a Node stand-in.
       - name: Test
         run: pnpm --filter ${{ matrix.app }} run test:coverage

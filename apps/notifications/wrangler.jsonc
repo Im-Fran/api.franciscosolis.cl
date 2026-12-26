@@ -19,7 +19,9 @@
   // `env.dev`, because `alias` is inherited and Wrangler rejects it inside an environment.
   "alias": {
     "prettier/standalone": "../../packages/emails/src/prettier-stub.ts",
-    "prettier/plugins/html": "../../packages/emails/src/prettier-stub.ts"
+    "prettier/plugins/html": "../../packages/emails/src/prettier-stub.ts",
+    // Optional import of `hono-openapi`'s JSON Schema converter, unused with Valibot. See the stub.
+    "zod-to-json-schema": "../../packages/stubs/zod-to-json-schema.ts"
   },
   // The digest clock. Hourly rather than "0 12 * * *" because the digest is defined in Santiago's
   // wall-clock time and Chile moves its clocks twice a year: a UTC cron would send at 09:00 for half
