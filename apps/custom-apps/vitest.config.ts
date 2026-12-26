@@ -35,6 +35,10 @@ export default defineConfig({
   },
   test: {
     include: ['test/**/*.test.ts'],
+    // The maintenance suite renders emails and makes many D1 round trips per test; the 5 s default
+    // timed out at random under load (a full-monorepo run), so give each test and hook real headroom.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
     setupFiles: ['./test/setup.ts'],
     coverage: {
       // istanbul, not v8: workerd exposes no V8 coverage hooks.
