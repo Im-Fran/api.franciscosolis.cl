@@ -280,7 +280,9 @@ exist until they are registered (`pnpm run applications -- … --dev --remote`).
 
 ## Deploys and migrations
 
-**Nothing deploys on a push.** `.github/workflows/deploy.yml` runs when a tag is pushed, and the tag
+**Nothing deploys on a push.** The deployed tag, without its `v`, is passed to the gateway as
+`APP_VERSION` and published as `info.version` in `/openapi.json`; a manual deploy shows the
+`apps/api` package version instead. `.github/workflows/deploy.yml` runs when a tag is pushed, and the tag
 picks the stack: `v1.4.0` deploys **production**, `v1.4.0.dev` (a tag ending in `.dev`) deploys the
 **development** stack. The tagged commit must already be on `dev`, and tags are immutable (the
 `Release Tags` repository ruleset), so a failed deploy is re-run from the Actions tab on that tag, or
@@ -512,8 +514,10 @@ Run it by hand with `node .claude/hooks/version-bump.mjs bump`.
   panel's gate like the CI upload and limited per IP (`PUBLIC_LIMITER`); `MAINTENANCE_LINK_BASE_URL`
   points at `franciscosolis.cl` in production and `dev.franciscosolis.cl` on dev. See
   `apps/custom-apps/CLAUDE.md`.
-- **Nothing in this repo renders HTML.** `api.franciscosolis.cl` is a backend end to end: every
-  Worker answers JSON, a redirect or a binary asset (`apps/api/src/brand.ts`), and nothing else.
+- **The only HTML page is the API reference.** `api.franciscosolis.cl` is a backend: every
+  Worker answers JSON, a redirect or a binary asset (`apps/api/src/brand.ts`). The exception is
+  `GET /docs` (`apps/api/src/docs.ts`), the Scalar client for `/openapi.json`, whose pinned script
+  and CSP exist because it shares its origin with the `/auth` session cookie.
   The one place that used to break the rule was `apps/auth`'s built-in sign-in screen; it is gone,
   and `GET /oauth/authorize` now redirects to the sign-in front-end at
   `https://franciscosolis.cl/apps/auth` instead. Email bodies are the only markup here, and they

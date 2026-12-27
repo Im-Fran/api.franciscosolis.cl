@@ -51,6 +51,8 @@ There is no separate `build` script — Wrangler bundles as part of `dev`/`deplo
 - `src/cors.ts` — the origin allowlist and `resolveAllowedOrigin`, which `index.ts` hands to
   Hono's `cors()`. Kept apart so the matching rule is one testable function rather than a
   condition inside the middleware options.
+- `src/docs.ts` — `registerDocs`, which mounts `GET /docs`: the Scalar API reference for
+  `/openapi.json`. The CDN script is pinned with SRI and the CSP blocks requests off this origin.
 - `src/brand.ts` — `registerBrandAssets`, which mounts `GET /brand/lockup.png`, plus the
   base64 PNG it serves. The only content this gateway owns, kept for mail sent before the logo
   moved to the asset CDN.
@@ -127,6 +129,8 @@ There is no separate `build` script — Wrangler bundles as part of `dev`/`deplo
   the brand asset carry their metadata without appearing in the document. They are still
   described, so the intent survives if that behaviour changes — don't take the absence as a
   reason to drop the `describeRoute` call.
+- **`info.version` is the deployed tag**: the deploy workflow passes `--var APP_VERSION:<tag>`, and
+  `package.json`'s version is the fallback for local runs and manual deploys.
 - **No `.env` files here** — all infra config lives in `wrangler.jsonc` (bindings,
   custom domain, observability) and is resolved by Cloudflare at deploy time.
 - Each service binding only resolves in production if a Worker literally named `landing`,
