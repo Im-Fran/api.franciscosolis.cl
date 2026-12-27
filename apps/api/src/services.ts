@@ -136,7 +136,8 @@ const SERVICE_MODULES = [
       'Proxy to the custom-apps panel API (clients, their bespoke apps, installations and telemetry)',
     // Forwards the whole Request for the same reasons as the CMS: the body of every write, the
     // `Authorization` header the module verifies itself, and CF-Connecting-IP and User-Agent for its
-    // audit trail. Its CORS is the gateway's — the only caller is the panel on franciscosolis.cl.
+    // audit trail. Its CORS is the gateway's — both callers are on franciscosolis.cl: the panel, and the
+    // public maintenance approval page, which calls /v1/public/maintenances/* without signing in.
     //
     // This is only the panel half. The client apps report to the same Worker on a host of its own,
     // `ingest.franciscosolis.cl/custom-apps/*`, which is routed to it directly and never passes
