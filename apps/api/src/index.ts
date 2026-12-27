@@ -5,7 +5,9 @@ import type { Env } from '@/env'
 import { HTTPException } from 'hono/http-exception'
 import { describeRoute, generateSpecs, resolver } from 'hono-openapi'
 import * as v from 'valibot'
+import packageJson from '../package.json'
 import { registerBrandAssets } from '@/brand'
+import { registerDocs } from '@/docs'
 import { mergeRemoteSpecs } from '@/openapi'
 import { registerServiceProxies, remoteSpecComponents } from '@/proxy'
 import { CORS_DELEGATED_PREFIXES, SERVICE_MODULE_NAMES } from '@/services'
@@ -92,12 +94,15 @@ registerServiceProxies(app)
 // the logo moved to the asset CDN still point here (see `src/brand.ts`).
 registerBrandAssets(app)
 
+// `GET /docs`: the API reference and client for the document below.
+registerDocs(app)
+
 app.get('/openapi.json', async (c) => {
   const spec = await generateSpecs(app, {
     documentation: {
       info: {
         title: 'FranciscoSolis - Rest API',
-        version: '1.0.0',
+        version: c.env.APP_VERSION ?? packageJson.version,
         description: 'Public API for franciscosolis.cl and its services. This API is designed to be consumed by the franciscosolis.cl website and its associated services, providing a seamless integration experience.',
       },
     },

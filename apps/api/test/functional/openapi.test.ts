@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import packageJson from '../../package.json'
 import { fetcher, gateway, gatewayWithBindings } from '../helpers/gateway'
 import { moduleSpec } from '../helpers/specs'
 
@@ -24,8 +25,14 @@ describe('GET /openapi.json', () => {
     const { info } = await documentFrom(await gateway('/openapi.json'))
 
     expect(info.title).toBe('FranciscoSolis - Rest API')
-    expect(info.version).toBe('1.0.0')
+    expect(info.version).toBe(packageJson.version)
     expect(info.description).toContain('franciscosolis.cl')
+  })
+
+  it('reports the deployed tag as its version when the deploy passed one', async () => {
+    const response = await gatewayWithBindings({ APP_VERSION: '1.4.0.dev' }, '/openapi.json')
+
+    expect((await documentFrom(response)).info.version).toBe('1.4.0.dev')
   })
 
   it('describes the gateway own status route', async () => {
