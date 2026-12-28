@@ -123,11 +123,15 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
 
-      # No install step: the script reads the config files and depends on nothing but Node.
+      # No install step: these scripts read the config and migration files and depend on nothing but Node.
       - name: Check the development environments
         run: node scripts/check-environments.mjs
+
+      # A migration that adds a column the dev data refresh does not know how to anonymize fails here.
+      - name: Check the dev data anonymization
+        run: node --test scripts/refresh-dev-data.test.mjs
 
   # Aggregate check: a single required status that turns green only when every other job did.
   # Branch protection can require this one instead of being updated each time an app is added or
