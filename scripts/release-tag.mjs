@@ -30,7 +30,7 @@ const version = args.find((a, i) => !a.startsWith('--') && (refIndex === -1 || i
 
 if (!version || (refIndex !== -1 && !ref)) fail('usage: release-tag.mjs <version> [--dev] [--ref <sha>] [--push] [--yes]')
 const clean = version.replace(/^v/, '')
-if (!/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/.test(clean) || clean.endsWith('.dev')) {
+if (!/^\d+\.\d+\.\d+$/.test(clean)) {
   fail(`"${version}" is not a version like 1.4.0 (the .dev suffix comes from --dev)`)
 }
 const tag = `v${clean}${flag('--dev') ? '.dev' : ''}`

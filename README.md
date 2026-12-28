@@ -601,6 +601,7 @@ node scripts/migrate-pages-to-marketplace.mjs --apply \
 
 Nothing deploys on a push. `.github/workflows/deploy.yml` runs when a tag is pushed, and the tag picks
 the stack: `v1.4.0` deploys **production**, `v1.4.0.dev` (a tag ending in `.dev`) deploys **development**.
+Any other tag shape fails without deploying.
 The tagged commit must already be on `dev`. Tags are immutable (the `Release Tags` ruleset), so a failed
 deploy is re-run from the Actions tab on that tag, or replaced by a new one. This replaces Cloudflare's
 Git integration for production: disable it in the dashboard, or each push to its branch deploys twice.

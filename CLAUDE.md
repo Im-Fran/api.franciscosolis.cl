@@ -284,7 +284,7 @@ exist until they are registered (`pnpm run applications -- … --dev --remote`).
 `APP_VERSION` and published as `info.version` in `/openapi.json`; a manual deploy shows the
 `apps/api` package version instead. `.github/workflows/deploy.yml` runs when a tag is pushed, and the tag
 picks the stack: `v1.4.0` deploys **production**, `v1.4.0.dev` (a tag ending in `.dev`) deploys the
-**development** stack. The tagged commit must already be on `dev`, and tags are immutable (the
+**development** stack. Any other tag shape fails without deploying. The tagged commit must already be on `dev`, and tags are immutable (the
 `Release Tags` repository ruleset), so a failed deploy is re-run from the Actions tab on that tag, or
 replaced by a new one. It replaces Cloudflare's Git integration for production — that integration must
 be disabled in the dashboard, or each push to its connected branch deploys a second time.

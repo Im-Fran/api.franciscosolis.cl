@@ -64,6 +64,8 @@ Nothing deploys on a push. A deploy starts when a tag is pushed:
 | `v1.4.0` | production |
 | `v1.4.0.dev` | development (`api-dev.franciscosolis.cl`) |
 
+Any other tag shape (`v1.4.0-dev`, `v1.4.0-rc.1`) fails without deploying.
+
 Create and push the tag with the helper (it checks the commit is on `dev`, that the tag is new, and
 asks before pushing):
 
