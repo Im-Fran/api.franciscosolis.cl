@@ -33,7 +33,7 @@ describe('the Spanish translation seed', () => {
       byCollection.set(row.collection ?? '', [...(byCollection.get(row.collection ?? '') ?? []), row.slug])
     }
 
-    // The collections the site actually renders prose from. `skills` is mostly product names, so
+    // The collections with prose. `skills` (since retired, rows kept) is mostly product names, so
     // it is checked separately rather than expected to be translated end to end.
     expect(byCollection.get('projects')?.sort()).toEqual([
       'craftaro',

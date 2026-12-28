@@ -110,24 +110,24 @@ describe('toAdminEntry', () => {
 
 describe('findEntryById / findEntryBySlug', () => {
   it('finds an existing row', async () => {
-    const row = await seedEntry({ collection: 'skills', slug: 'typescript' })
+    const row = await seedEntry({ collection: 'experience', slug: 'typescript' })
 
     expect((await findEntryById(db(), row.id))?.slug).toBe('typescript')
-    expect((await findEntryBySlug(db(), 'skills', 'typescript'))?.id).toBe(row.id)
+    expect((await findEntryBySlug(db(), 'experience', 'typescript'))?.id).toBe(row.id)
   })
 
   it('returns null instead of throwing when there is nothing to find', async () => {
     expect(await findEntryById(db(), 'no-such-id')).toBeNull()
-    expect(await findEntryBySlug(db(), 'skills', 'no-such-slug')).toBeNull()
+    expect(await findEntryBySlug(db(), 'experience', 'no-such-slug')).toBeNull()
   })
 
   it('scopes a slug lookup to its collection', async () => {
     // The unique index is (collection, slug), so the same slug may exist twice.
     await seedEntry({ collection: 'projects', slug: 'shared' })
-    await seedEntry({ collection: 'skills', slug: 'shared' })
+    await seedEntry({ collection: 'experience', slug: 'shared' })
 
     expect((await findEntryBySlug(db(), 'projects', 'shared'))?.collection).toBe('projects')
-    expect((await findEntryBySlug(db(), 'skills', 'shared'))?.collection).toBe('skills')
+    expect((await findEntryBySlug(db(), 'experience', 'shared'))?.collection).toBe('experience')
     expect(await findEntryBySlug(db(), 'education', 'shared')).toBeNull()
   })
 
@@ -142,7 +142,7 @@ describe('findEntryById / findEntryBySlug', () => {
 describe('listEntries filtering', () => {
   it('returns everything with no filters', async () => {
     await seedEntry({ collection: 'projects' })
-    await seedEntry({ collection: 'skills' })
+    await seedEntry({ collection: 'experience' })
 
     expect(await list()).toHaveLength(2)
   })
@@ -150,10 +150,10 @@ describe('listEntries filtering', () => {
   it('filters by collection', async () => {
     await seedEntry({ collection: 'projects' })
     await seedEntry({ collection: 'projects' })
-    await seedEntry({ collection: 'skills' })
+    await seedEntry({ collection: 'experience' })
 
     expect(await list({ collection: 'projects' })).toHaveLength(2)
-    expect(await list({ collection: 'skills' })).toHaveLength(1)
+    expect(await list({ collection: 'experience' })).toHaveLength(1)
     expect(await list({ collection: 'education' })).toHaveLength(0)
   })
 
@@ -220,7 +220,7 @@ describe('listEntries filtering', () => {
   it('combines filters with AND', async () => {
     await seedEntry({ collection: 'projects', status: 'published', title: 'Match me' })
     await seedEntry({ collection: 'projects', status: 'draft', title: 'Match me too' })
-    await seedEntry({ collection: 'skills', status: 'published', title: 'Match me three' })
+    await seedEntry({ collection: 'experience', status: 'published', title: 'Match me three' })
 
     const found = await list({ collection: 'projects', status: 'published', search: 'match' })
     expect(found).toHaveLength(1)

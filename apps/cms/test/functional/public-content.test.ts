@@ -63,10 +63,21 @@ describe('GET /content/:collection', () => {
 
   it('scopes the listing to one collection', async () => {
     await seedEntry({ collection: 'projects', slug: 'p1' })
-    await seedEntry({ collection: 'skills', slug: 's1' })
+    await seedEntry({ collection: 'experience', slug: 'e1' })
 
     expect(await listSlugs('/content/projects')).toEqual(['p1'])
-    expect(await listSlugs('/content/skills')).toEqual(['s1'])
+    expect(await listSlugs('/content/experience')).toEqual(['e1'])
+  })
+
+  it('404s the retired `skills` collection like an unknown one, even with rows stored', async () => {
+    await seedEntry({ collection: 'skills', slug: 'typescript' })
+
+    for (const path of ['/content/skills', '/content/skills/typescript']) {
+      const response = await get(path)
+
+      expect(response.status).toBe(404)
+      expect(await response.json()).toEqual({ code: 404, error: 'Unknown collection: skills' })
+    }
   })
 
   it('404s an unknown collection', async () => {
@@ -226,15 +237,15 @@ describe('GET /content/:collection', () => {
 
   it('parses the tags and data blobs into real JSON', async () => {
     await seedEntry({
-      collection: 'skills',
+      collection: 'experience',
       slug: 'typescript',
       tags: '["lang","typed"]',
-      data: '{"category":"backend","level":5}',
+      data: '{"company":"ACME","technologies":["Go"]}',
     })
 
-    const body = await (await get('/content/skills')).json<{ data: PublicEntry[] }>()
+    const body = await (await get('/content/experience')).json<{ data: PublicEntry[] }>()
     expect(body.data[0]?.tags).toEqual(['lang', 'typed'])
-    expect(body.data[0]?.data).toEqual({ category: 'backend', level: 5 })
+    expect(body.data[0]?.data).toEqual({ company: 'ACME', technologies: ['Go'] })
   })
 
   it('serves an empty list rather than a 404 for a collection with no entries', async () => {
@@ -286,7 +297,7 @@ describe('GET /content/:collection/:slug', () => {
     await seedEntry({ collection: 'projects', slug: 'shared' })
 
     expect((await get('/content/projects/shared')).status).toBe(200)
-    expect((await get('/content/skills/shared')).status).toBe(404)
+    expect((await get('/content/experience/shared')).status).toBe(404)
   })
 
   it('is public and briefly cacheable, but a 404 is not', async () => {

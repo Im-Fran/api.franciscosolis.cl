@@ -16,7 +16,7 @@ the `CMS` service binding and proxies `/cms/*` to it, so its public base URL is
 
 It owns three things:
 
-- **Landing page content** — projects, experience, skills, certifications, education, in
+- **Landing page content** — projects, experience, certifications, education, in
   one `content_entries` table discriminated by collection.
 - **Legal pages** — privacy policy, terms and friends, as versioned documents.
 - **Public forms** — `POST /contact` and `POST /support`, the replacement for printing an inbox
@@ -165,6 +165,9 @@ Worker; the keys themselves arrive over the `AUTH` service binding. Everything e
   *and* keeps it from silently reverting a translation an editor has since rewritten in the CMS.
   `skills` is deliberately only translated where the Spanish name actually differs — an override
   repeating the English product name verbatim is a row that can only ever go stale.
+- **`skills` is retired, and its rows are kept.** The landing page stopped reading it, so it left the
+  registry: the API answers it like any unknown collection. The seeded and hand-written rows stay in
+  `content_entries`, and restoring the registry entry exposes them again.
 - **The site is bilingual, and a translation is an override map rather than a second row.**
   Both `content_entries` and `legal_pages` carry a `translations` column holding
   `{"es":{"title":"…"}}`; the row itself *is* the default locale (`en`). Every public read takes

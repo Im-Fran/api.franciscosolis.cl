@@ -54,7 +54,7 @@ pnpm `catalog` so every worker stays on the same Hono/valibot/wrangler versions.
   database of users, identities, applications, roles, permissions, invitations and sessions.
   It issues EdDSA-signed JWTs that any service can verify offline against its published JWKS.
 - **Content management** — `apps/cms` backs the landing page's content collections (projects,
-  experience, skills, certifications, education), its legal pages, and outgoing email sent
+  experience, certifications, education), its legal pages, and outgoing email sent
   through Cloudflare Email Sending. Published content is readable publicly; editing requires an
   access token from `apps/auth` belonging to an `@franciscosolis.cl` account, verified offline
   against the auth JWKS.

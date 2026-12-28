@@ -192,7 +192,7 @@ describe('POST /admin/content/:collection', () => {
 
   it('allows the same slug in another collection', async () => {
     expect((await call('POST', '/admin/content/projects', { title: 'Shared' })).status).toBe(201)
-    expect((await call('POST', '/admin/content/skills', { title: 'Shared' })).status).toBe(201)
+    expect((await call('POST', '/admin/content/experience', { title: 'Shared' })).status).toBe(201)
   })
 
   it('stamps published_at when it is created live, and not otherwise', async () => {
@@ -206,30 +206,27 @@ describe('POST /admin/content/:collection', () => {
   })
 
   it('validates `data` against the collection schema', async () => {
-    const response = await call('POST', '/admin/content/skills', {
-      title: 'TypeScript',
-      data: { category: 'backend', level: 5 },
+    const response = await call('POST', '/admin/content/experience', {
+      title: 'ACME',
+      data: { company: 'ACME', technologies: ['Go'] },
     })
 
     expect(response.status).toBe(201)
-    expect((await dataOf<AdminEntry>(response)).data).toEqual({ category: 'backend', level: 5 })
+    expect((await dataOf<AdminEntry>(response)).data).toEqual({ company: 'ACME', technologies: ['Go'] })
   })
 
   it('422s an unknown field in `data` instead of storing the typo', async () => {
-    const response = await call('POST', '/admin/content/skills', { title: 'Go', data: { levl: 3 } })
+    const response = await call('POST', '/admin/content/experience', { title: 'Go', data: { compny: 'ACME' } })
 
     expect(response.status).toBe(422)
-    expect(await errorOf(response)).toContain('Invalid data for collection skills')
-    expect(await errorOf(await call('POST', '/admin/content/skills', { title: 'Go2', data: { levl: 3 } }))).toContain(
-      'levl',
-    )
+    const error = await errorOf(response)
+    expect(error).toContain('Invalid data for collection experience')
+    expect(error).toContain('compny')
   })
 
   it('422s a `data` value outside its bounds', async () => {
-    expect((await call('POST', '/admin/content/skills', { title: 'A', data: { level: 6 } })).status).toBe(422)
-    expect((await call('POST', '/admin/content/skills', { title: 'B', data: { years_of_experience: 81 } })).status).toBe(
-      422,
-    )
+    expect((await call('POST', '/admin/content/projects', { title: 'A', data: { role: 'x'.repeat(121) } })).status).toBe(422)
+    expect((await call('POST', '/admin/content/certifications', { title: 'B', data: { expires: 'yes' } })).status).toBe(422)
     expect(
       (await call('POST', '/admin/content/projects', { title: 'C', data: { repository_url: 'not-a-url' } })).status,
     ).toBe(422)
@@ -340,7 +337,7 @@ describe('GET /admin/content/:collection/:id', () => {
 
   it('404s an id that belongs to another collection', async () => {
     // Scoped by collection as well as id, so a foreign id cannot be reached sideways.
-    const seeded = await seedEntry({ collection: 'skills' })
+    const seeded = await seedEntry({ collection: 'experience' })
 
     const response = await call('GET', `/admin/content/projects/${seeded.id}`)
     expect(response.status).toBe(404)
@@ -418,12 +415,12 @@ describe('PATCH /admin/content/:collection/:id', () => {
   })
 
   it('replaces `data` wholesale rather than merging it', async () => {
-    const seeded = await seedEntry({ collection: 'skills', data: '{"category":"backend","level":5}' })
+    const seeded = await seedEntry({ collection: 'experience', data: '{"company":"ACME","position":"Engineer"}' })
 
-    const entry = await dataOf<AdminEntry>(await call('PATCH', `/admin/content/skills/${seeded.id}`, { data: { level: 3 } }))
+    const entry = await dataOf<AdminEntry>(await call('PATCH', `/admin/content/experience/${seeded.id}`, { data: { position: 'Lead' } }))
 
-    expect(entry.data).toEqual({ level: 3 })
-    expect(JSON.parse((await rawRow(seeded.id))?.data ?? '{}')).toEqual({ level: 3 })
+    expect(entry.data).toEqual({ position: 'Lead' })
+    expect(JSON.parse((await rawRow(seeded.id))?.data ?? '{}')).toEqual({ position: 'Lead' })
   })
 
   it('replaces the tag list when it is sent and keeps it when it is not', async () => {
@@ -443,20 +440,20 @@ describe('PATCH /admin/content/:collection/:id', () => {
   })
 
   it('leaves `data` alone when it is omitted', async () => {
-    const seeded = await seedEntry({ collection: 'skills', data: '{"level":5}' })
+    const seeded = await seedEntry({ collection: 'experience', data: '{"company":"ACME"}' })
 
-    const entry = await dataOf<AdminEntry>(await call('PATCH', `/admin/content/skills/${seeded.id}`, { title: 'New' }))
+    const entry = await dataOf<AdminEntry>(await call('PATCH', `/admin/content/experience/${seeded.id}`, { title: 'New' }))
 
-    expect(entry.data).toEqual({ level: 5 })
+    expect(entry.data).toEqual({ company: 'ACME' })
   })
 
   it('422s an unknown field in `data` and leaves the row untouched', async () => {
-    const seeded = await seedEntry({ collection: 'skills', data: '{"level":5}' })
+    const seeded = await seedEntry({ collection: 'experience', data: '{"company":"ACME"}' })
 
-    const response = await call('PATCH', `/admin/content/skills/${seeded.id}`, { data: { levl: 3 } })
+    const response = await call('PATCH', `/admin/content/experience/${seeded.id}`, { data: { compny: 'ACME' } })
 
     expect(response.status).toBe(422)
-    expect(JSON.parse((await rawRow(seeded.id))?.data ?? '{}')).toEqual({ level: 5 })
+    expect(JSON.parse((await rawRow(seeded.id))?.data ?? '{}')).toEqual({ company: 'ACME' })
   })
 
   it('stamps published_at the first time an entry goes live', async () => {
@@ -529,7 +526,7 @@ describe('PATCH /admin/content/:collection/:id', () => {
   })
 
   it('404s an entry in another collection and one that does not exist', async () => {
-    const seeded = await seedEntry({ collection: 'skills' })
+    const seeded = await seedEntry({ collection: 'experience' })
 
     expect((await call('PATCH', `/admin/content/projects/${seeded.id}`, { title: 'X' })).status).toBe(404)
     expect((await call('PATCH', '/admin/content/projects/nope', { title: 'X' })).status).toBe(404)
@@ -590,7 +587,7 @@ describe('DELETE /admin/content/:collection/:id', () => {
   })
 
   it('404s an entry in another collection and leaves it alone', async () => {
-    const seeded = await seedEntry({ collection: 'skills' })
+    const seeded = await seedEntry({ collection: 'experience' })
 
     expect((await call('DELETE', `/admin/content/projects/${seeded.id}`)).status).toBe(404)
     expect(await countRows('content_entries')).toBe(1)
@@ -643,7 +640,7 @@ describe('POST /admin/content/:collection/reorder', () => {
 
   it('ignores an id from another collection instead of reaching into it', async () => {
     const mine = await seedEntry({ collection: 'projects', position: 0 })
-    const foreign = await seedEntry({ collection: 'skills', position: 0 })
+    const foreign = await seedEntry({ collection: 'experience', position: 0 })
 
     await call('POST', '/admin/content/projects/reorder', {
       items: [

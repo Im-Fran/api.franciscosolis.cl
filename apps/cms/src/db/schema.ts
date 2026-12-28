@@ -18,7 +18,7 @@ const timestamps = {
 }
 
 /**
- * Every piece of landing-page content — projects, experience, skills, certifications and whatever
+ * Every piece of landing-page content — projects, experience, certifications, education and whatever
  * comes next — lives in this one table, discriminated by `collection`.
  *
  * The columns are the fields every collection shares; anything specific to one collection goes in
