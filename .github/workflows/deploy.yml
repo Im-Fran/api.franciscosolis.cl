@@ -5,7 +5,7 @@ name: Deploy
 #   v1.4.0      → production   (api, landing, auth, cms, marketplace, notifications, custom-apps)
 #   v1.4.0.dev  → development  (the same seven with a `-dev` suffix, at api-dev.franciscosolis.cl)
 #
-# A tag ending in `.dev` is the development stack; anything else is production. The tagged commit
+# Only those two exact shapes deploy; any other tag fails. The tagged commit
 # must already be on `dev`, so a tag cannot ship a branch nobody reviewed. Tags are immutable (a
 # repository ruleset), so a failed run is re-run from the Actions tab — "Run workflow" on the tag —
 # or replaced by a new tag.
@@ -73,18 +73,20 @@ jobs:
             echo "::error::Deploys run from a tag. Pick a tag in \"Use workflow from\", not a branch."
             exit 1
           fi
-          if ! printf '%s' "$TAG" | grep -Eq '^[A-Za-z0-9.+_-]+$'; then
-            echo "::error::The tag contains characters outside [A-Za-z0-9.+_-]."
-            exit 1
-          fi
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/dev; then
             echo "::error::The tagged commit is not on dev. Merge it first, then tag."
             exit 1
           fi
-          case "$TAG" in
-            *.dev) target=development; suffix=':dev' ;;
-            *)     target=production;  suffix='' ;;
-          esac
+          # Fail closed: a mistyped tag (v1.4.0-dev) must never fall through to production.
+          # scripts/release-tag.mjs builds the same two shapes.
+          if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+\.dev$ ]]; then
+            target=development; suffix=':dev'
+          elif [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            target=production; suffix=''
+          else
+            echo "::error::$GITHUB_REF is not vX.Y.Z (production) or vX.Y.Z.dev (development)."
+            exit 1
+          fi
           echo "target=$target" >> "$GITHUB_OUTPUT"
           echo "suffix=$suffix" >> "$GITHUB_OUTPUT"
           echo "## Deploying $TAG to **$target**" >> "$GITHUB_STEP_SUMMARY"
