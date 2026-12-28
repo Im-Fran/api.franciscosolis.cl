@@ -200,10 +200,10 @@ const createRules = ({ hash, email, text, opaque, json, label }) => {
       ),
       product_daily_stats: table('id product_id release_id day views downloads created_at updated_at'),
       purchases: table(
-        'id product_id product_slug kind user_id status amount currency provider source environment external_reference approved_at refunded_at refunded_amount charged_back_at created_at updated_at',
+        'id product_id product_slug kind user_id status amount currency provider source environment approved_at refunded_at refunded_amount charged_back_at created_at updated_at',
         {
           ...all(email, 'email refunded_by created_by'),
-          ...all(opaque, 'preference_id payment_id refund_id chargeback_id'),
+          ...all(opaque, 'external_reference preference_id payment_id refund_id chargeback_id'),
           ...all(text, 'refund_reason note'),
           metadata: nil,
         },
@@ -255,7 +255,7 @@ const createRules = ({ hash, email, text, opaque, json, label }) => {
       }),
       company_contacts: table('company_id contact_id roles is_primary created_at'),
       apps: table(
-        'id company_id kind presence_mode heartbeat_interval_seconds operating_hours modules state state_until created_at updated_at log_level screenshots_enabled config_schema release_public_key update_health_timeout_seconds update_max_failures rollout_pause_rollback_percent rollout_pause_crash_percent support_assignee_id',
+        'id company_id kind presence_mode heartbeat_interval_seconds operating_hours modules state state_until created_at updated_at log_level screenshots_enabled release_public_key update_health_timeout_seconds update_max_failures rollout_pause_rollback_percent rollout_pause_crash_percent support_assignee_id',
         {
           name: (_value, _row, ordinal) => `App ${ordinal}`,
           description: nil,
@@ -263,6 +263,8 @@ const createRules = ({ hash, email, text, opaque, json, label }) => {
           repository_url: (value, _row, ordinal) =>
             value === null ? null : `https://example.com/app-${ordinal}.git`,
           state_message: text,
+          // A client's JSON Schema carries its wording and default values.
+          config_schema: nil,
           ...all(email, 'support_assignee_email created_by updated_by'),
         },
       ),
@@ -310,8 +312,14 @@ const createRules = ({ hash, email, text, opaque, json, label }) => {
       }),
       message_receipts: table('message_id installation_id seen_at'),
       releases: table(
-        'id app_id version channel platform arch status rollout_percent rollout_installations min_version object_key filename content_type size_bytes sha256 signature published_at status_changed_at created_at updated_at',
-        { ...all(text, 'notes status_reason'), ...all(email, 'uploaded_by published_by') },
+        'id app_id version channel platform arch status rollout_percent rollout_installations min_version content_type size_bytes sha256 signature published_at status_changed_at created_at updated_at',
+        {
+          // Both can name the client, and the object itself is not copied to development anyway.
+          object_key: (_value, row) => `redacted/${row.id}`,
+          filename: (_value, _row, ordinal) => `release-${ordinal}.bin`,
+          ...all(text, 'notes status_reason'),
+          ...all(email, 'uploaded_by published_by'),
+        },
       ),
       release_reports: table('id release_id app_id installation_id status from_version created_at', { detail: text }),
       crash_groups: table(

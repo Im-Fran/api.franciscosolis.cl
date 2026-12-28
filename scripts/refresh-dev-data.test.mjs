@@ -111,7 +111,10 @@ test('custom-apps: a client is unrecognisable and its RUT still validates', () =
   prod.exec(`
     INSERT INTO companies (id, legal_name, trade_name, rut, address) VALUES ('c1', 'Panaderia Real SpA', 'Real', '76123456-0', 'Calle Falsa 1');
     INSERT INTO contacts (id, name, emails, phones) VALUES ('p1', 'Juan Real', '["juan@real.cl"]', '["+56911112222"]');
-    INSERT INTO apps (id, company_id, name, kind, domain) VALUES ('a1', 'c1', 'Kiosko Real', 'kiosk', 'real.cl');
+    INSERT INTO apps (id, company_id, name, kind, domain, config_schema)
+      VALUES ('a1', 'c1', 'Kiosko Real', 'kiosk', 'real.cl', '{"default":"Real"}');
+    INSERT INTO releases (id, app_id, version, channel, platform, arch, object_key, filename, content_type, size_bytes, sha256, signature)
+      VALUES ('r1', 'a1', '1.0.0', 'stable', 'linux', 'x64', 'a1/real.deb', 'real.deb', 'application/octet-stream', 1, 'h', 's');
   `)
   const dev = migrated('custom-apps')
   const all = refresh('custom-apps', prod, dev)
