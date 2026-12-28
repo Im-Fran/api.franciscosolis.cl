@@ -147,6 +147,12 @@ workspace/catalog, root scripts).
   purchase statuses and voucher numbers on both sides afterwards — a financial migration that cannot
   prove it moved everything has not moved everything. R2 is not touched: `apps/marketplace` binds the
   same buckets `apps/pages` bound, so every `object_key` is still valid and no bytes move.
+- `node scripts/refresh-dev-data.mjs` — replaces the five **development** databases with an
+  anonymized copy of production; normally run by hand from Actions (*Refresh dev data*, type
+  `refresh-dev`). `--local` rehearses it against the local wrangler databases. Addresses outside
+  `@franciscosolis.cl` become `pruebas-dev+<hmac>@franciscosolis.cl`, a Google Group. **A migration
+  that adds a table or a column must classify it in that script**, or CI (`environments` job) fails.
+  R2 objects are not copied.
 - `pnpm run cf-typegen` — regenerates Cloudflare binding types (`CloudflareBindings`) in
   every app after a `wrangler.jsonc` change.
 - `pnpm run db:migrate:list` / `db:migrate:remote` / `db:migrate:local` — D1 migrations across

@@ -416,6 +416,21 @@ below).
 these apps have no workspace dependency on each other, so nothing tells it that `auth` goes first.
 It is there for redeploying a stack that already exists, where order no longer matters.
 
+### Refreshing development data from production
+
+*Actions → Refresh dev data → Run workflow* (from `dev`, typing `refresh-dev`) replaces the five
+development D1 databases with an anonymized copy of production. Everything currently in them is lost,
+except the OAuth client applications, their secrets and the auth settings.
+
+- Anonymization happens on the runner; development never receives raw data.
+- Addresses outside `@franciscosolis.cl` become `pruebas-dev+<hmac>@franciscosolis.cl`, a test
+  Google Group, and those accounts get email digests switched off.
+- Sessions, tokens, push subscriptions, app keys and CI tokens are not copied.
+- R2 is not copied: downloads, avatars and screenshots are missing in development.
+- Each production database blocks other requests while it is exported, so pick a quiet hour.
+
+Rehearse against local databases with `node scripts/refresh-dev-data.mjs --local`.
+
 ### What a named environment costs, and the check that pays for it
 
 A named Wrangler environment **inherits no bindings and no vars**. Every database, bucket, service
