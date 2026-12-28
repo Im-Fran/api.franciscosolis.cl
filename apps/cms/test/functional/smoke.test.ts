@@ -25,7 +25,7 @@ describe('cms smoke', () => {
 
     await insert('projects', 'shared-slug')
     // The unique index is (collection, slug), so the same slug in another collection is allowed…
-    await expect(insert('skills', 'shared-slug')).resolves.toBeTruthy()
+    await expect(insert('experience', 'shared-slug')).resolves.toBeTruthy()
     // …while a repeat inside one collection is not.
     await expect(insert('projects', 'shared-slug')).rejects.toThrow(/UNIQUE constraint failed/i)
   })

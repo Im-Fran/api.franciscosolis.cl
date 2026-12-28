@@ -112,7 +112,7 @@ app.get(
         title: 'FranciscoSolis - CMS API',
         version: '1.0.0',
         description:
-          'Content management for franciscosolis.cl: the landing page\'s collections (projects, experience, skills, certifications, education), its legal pages, and outgoing email sent through Cloudflare Email Sending, and the public contact and support forms that deliver to the site owner\'s inboxes. Reads of published content are public and take an optional `?locale`; everything under /admin requires an access token from the auth service belonging to an allowed email domain.',
+          'Content management for franciscosolis.cl: the landing page\'s collections (projects, experience, certifications, education), its legal pages, and outgoing email sent through Cloudflare Email Sending, and the public contact and support forms that deliver to the site owner\'s inboxes. Reads of published content are public and take an optional `?locale`; everything under /admin requires an access token from the auth service belonging to an allowed email domain.',
       },
       components: {
         securitySchemes: {

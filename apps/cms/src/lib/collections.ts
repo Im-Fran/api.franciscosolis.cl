@@ -39,16 +39,6 @@ const experienceData = v.strictObject({
   technologies: stringList(60),
 })
 
-const skillData = v.strictObject({
-  /** Grouping the website renders skills under, e.g. `backend`, `devops`. */
-  category: optionalText(60),
-  /** Self-assessed proficiency, 1 to 5. Kept coarse so it stays honest. */
-  level: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(5))),
-  years_of_experience: v.optional(v.pipe(v.number(), v.minValue(0), v.maxValue(80))),
-  /** Icon slug (e.g. a Simple Icons name) the website resolves; not an URL. */
-  icon: optionalText(60),
-})
-
 const certificationData = v.strictObject({
   issuer: optionalText(120),
   credential_id: optionalText(120),
@@ -77,18 +67,13 @@ type CollectionDefinition = {
 const COLLECTIONS = {
   projects: {
     name: 'Projects',
-    description: 'Things Fran has built, shown as the portfolio grid of the landing page.',
+    description: 'Things Fran has built. The landing page takes the name and link of its places from here, by slug.',
     schema: projectData,
   },
   experience: {
     name: 'Experience',
     description: 'Positions held, rendered as the work timeline.',
     schema: experienceData,
-  },
-  skills: {
-    name: 'Skills',
-    description: 'Technologies and abilities, grouped by category.',
-    schema: skillData,
   },
   certifications: {
     name: 'Certifications',

@@ -9,7 +9,7 @@ const rejects = (collection: CollectionName, data: unknown) =>
 
 describe('the registry', () => {
   it('exposes every collection the landing page needs', () => {
-    expect([...COLLECTION_NAMES]).toEqual(['projects', 'experience', 'skills', 'certifications', 'education'])
+    expect([...COLLECTION_NAMES]).toEqual(['projects', 'experience', 'certifications', 'education'])
   })
 
   it('labels every collection with something a CMS front-end can put on a tab', () => {
@@ -36,7 +36,6 @@ describe('the registry', () => {
     const probes: Record<CollectionName, Record<string, unknown>> = {
       projects: { client: 'ACME' },
       experience: { company: 'ACME' },
-      skills: { level: 3 },
       certifications: { issuer: 'Cloudflare' },
       education: { institution: 'UTEM' },
     }
@@ -193,45 +192,6 @@ describe('experience data', () => {
   })
 })
 
-describe('skills data', () => {
-  it('accepts a full valid blob', () => {
-    const data = { category: 'backend', level: 4, years_of_experience: 7.5, icon: 'typescript' }
-    expect(parseCollectionData('skills', data)).toEqual(data)
-  })
-
-  it('holds level to 1..5 inclusive', () => {
-    expect(parseCollectionData('skills', { level: 1 })).toEqual({ level: 1 })
-    expect(parseCollectionData('skills', { level: 5 })).toEqual({ level: 5 })
-    rejects('skills', { level: 0 })
-    rejects('skills', { level: 6 })
-    rejects('skills', { level: -1 })
-  })
-
-  it('requires level to be a whole number', () => {
-    rejects('skills', { level: 3.5 })
-  })
-
-  it('holds years_of_experience to 0..80 inclusive', () => {
-    expect(parseCollectionData('skills', { years_of_experience: 0 })).toEqual({ years_of_experience: 0 })
-    expect(parseCollectionData('skills', { years_of_experience: 80 })).toEqual({ years_of_experience: 80 })
-    rejects('skills', { years_of_experience: -0.5 })
-    rejects('skills', { years_of_experience: 81 })
-  })
-
-  it('allows a fractional years_of_experience, unlike level', () => {
-    expect(parseCollectionData('skills', { years_of_experience: 2.5 })).toEqual({ years_of_experience: 2.5 })
-  })
-
-  it('rejects a numeric field sent as a string', () => {
-    rejects('skills', { level: '4' })
-    rejects('skills', { years_of_experience: '7' })
-  })
-
-  it('rejects an unknown field', () => {
-    rejects('skills', { proficiency: 4 })
-  })
-})
-
 describe('certifications data', () => {
   it('accepts a full valid blob', () => {
     const data = {
@@ -299,20 +259,15 @@ describe('every collection', () => {
   })
 
   it('rejects a URL longer than 2048 characters', () => {
-    const urlField: Record<CollectionName, string | null> = {
+    const urlField: Record<CollectionName, string> = {
       projects: 'repository_url',
       experience: 'company_url',
-      skills: null,
       certifications: 'credential_url',
       education: 'institution_url',
     }
 
     for (const slug of COLLECTION_NAMES) {
-      const field = urlField[slug]
-      if (!field) {
-        continue
-      }
-      rejects(slug, { [field]: `https://example.com/${'x'.repeat(2048)}` })
+      rejects(slug, { [urlField[slug]]: `https://example.com/${'x'.repeat(2048)}` })
     }
   })
 })

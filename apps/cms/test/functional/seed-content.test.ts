@@ -36,6 +36,9 @@ const entries = async (collection?: string): Promise<EntryRow[]> => {
   return results
 }
 
+/** Collections the seed wrote and the registry has since dropped. Their rows are kept, unexposed. */
+const RETIRED = ['skills']
+
 const seedMigration = () => {
   const migration = env.TEST_MIGRATIONS.find((entry) => entry.name.startsWith('0001_seed_landing_content'))
   if (!migration) {
@@ -54,13 +57,13 @@ describe('the seed migration', () => {
     for (const collection of COLLECTION_NAMES) {
       expect(counts.get(collection) ?? 0).toBeGreaterThan(0)
     }
-    // Only collections the registry knows about: a row under an unknown name is invisible to
-    // every route in this Worker and would only ever be found by reading the table by hand.
-    expect([...counts.keys()].every((collection) => COLLECTION_NAMES.includes(collection as never))).toBe(true)
+    // Only collections the registry knows about, or retired on purpose: a row under any other name
+    // is invisible to every route in this Worker and would only be found by reading the table.
+    expect([...counts.keys()].filter((collection) => !COLLECTION_NAMES.includes(collection as never))).toEqual(RETIRED)
   })
 
   it('writes entries the admin API would have accepted', async () => {
-    for (const entry of await entries()) {
+    for (const entry of (await entries()).filter((row) => !RETIRED.includes(row.collection))) {
       expect(SLUG_PATTERN.test(entry.slug), `slug ${entry.slug}`).toBe(true)
       expect(entry.title.length, `title of ${entry.slug}`).toBeLessThanOrEqual(200)
 

@@ -18,7 +18,7 @@ and proxies `/cms/*`, so its public base URL is `https://api.franciscosolis.cl/c
 
 It owns three areas:
 
-- **Landing page content** — projects, experience, skills, certifications and education, all in a
+- **Landing page content** — projects, experience, certifications and education, all in a
   single `content_entries` table discriminated by collection, with the collection-specific fields
   validated per collection.
 - **Legal pages** — privacy policy, terms, cookies and so on, as documents with a version and an
@@ -267,7 +267,6 @@ Every collection shares the same columns and differs only in its `data` blob:
 |------------|---------------|
 | `projects` | `role`, `client`, `technologies[]`, `repository_url`, `demo_url`, `highlights[]` |
 | `experience` | `company`, `position`, `location`, `employment_type`, `company_url`, `achievements[]`, `technologies[]` |
-| `skills` | `category`, `level` (1–5), `years_of_experience`, `icon` |
 | `certifications` | `issuer`, `credential_id`, `credential_url`, `expires` |
 | `education` | `institution`, `degree`, `field`, `location`, `institution_url` |
 
